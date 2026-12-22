@@ -7,6 +7,7 @@
 #define GAME_BG 0xC1E6B0FF
 
 #define TICK_UNIT 30			/* Amount of minutes in one tick */
+#define UPS_DEFAULT time_convert(1, TIME_D, TIME_M)
 
 typedef struct {
 	bool is_paused;

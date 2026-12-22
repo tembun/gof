@@ -72,7 +72,7 @@ init_game(Game *game)
 	game->is_paused = false;
 	game->tick_total = 0;
 	game->tick = 0;
-	game->ups = time_convert(1, TIME_D, TIME_M);
+	game->ups = UPS_DEFAULT;
 	game->tps = unit2tick(game->ups);
 #ifdef DEBUG
 	game->is_stats = true;
