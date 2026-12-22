@@ -72,23 +72,23 @@ int
 sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_text_pos pos)
 {
 	int x, y, w, h;
-	const int margin = 10;
+	const int padding = 10;
 	SDL_Surface *surface = NULL;
 	SDL_Texture *texture = sdl_get_text_texture(renderer, &surface, str, hex);
 	SDL_GetWindowSize(SDL_RenderGetWindow(renderer), &w, &h);
-	int max_x = w - margin - surface->w;
-	int max_y = h - margin - surface->h;
+	int max_x = w - padding - surface->w;
+	int max_y = h - padding - surface->h;
 	switch (pos) {
 	case TEXT_POS_TOPLEFT:
-		x = margin;
-		y = margin;
+		x = padding;
+		y = padding;
 		break;
 	case TEXT_POS_TOPRIGHT:
 		x = max_x;
-		y = margin;
+		y = padding;
 		break;
 	case TEXT_POS_BOTTOMLEFT:
-		x = margin;
+		x = padding;
 		y = max_y;
 		break;
 	case TEXT_POS_BOTTOMRIGHT:
