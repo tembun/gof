@@ -14,6 +14,7 @@ typedef struct {
 	int tick;
 	int ups;			/* Units per second */
 	int tps;			/* Tick per second */
+	bool is_stats;		/* Are stats visible on the screen */
 } Game;
 
 int tick2unit(int tick);

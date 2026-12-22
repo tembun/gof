@@ -74,6 +74,11 @@ init_game(Game *game)
 	game->tick = 0;
 	game->ups = time_convert(1, TIME_D, TIME_M);
 	game->tps = unit2tick(game->ups);
+#ifdef DEBUG
+	game->is_stats = true;
+#else
+	game->is_stats = false;
+#endif /* DEBUG */
 }
 
 void
@@ -104,12 +109,21 @@ game_toggle_pause(Game *game)
 	return (game->is_paused = !game->is_paused);
 }
 
+bool
+game_toggle_stats(Game *game)
+{
+	return (game->is_stats = !game->is_stats);
+}
+
 void
 handle_game_keypress(Game *game, SDL_Keycode key)
 {
 	switch (key) {
 	case SDLK_SPACE:
 		game_toggle_pause(game);
+		break;
+	case SDLK_v:
+		game_toggle_stats(game);
 		break;
 	default:
 		break;
@@ -128,5 +142,6 @@ render_game(Game *game, SDL_Renderer *renderer)
 {
 	sdl_set_draw_color(renderer, GAME_BG);
 	scc(SDL_RenderClear(renderer));
-	render_game_stats(game, renderer);
+	if (game->is_stats)
+		render_game_stats(game, renderer);
 }
