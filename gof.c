@@ -27,6 +27,15 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 			case SDL_QUIT:
 				quit = 1;
 				break;
+			case SDL_KEYDOWN:
+				switch (ev.key.keysym.sym) {
+				case SDLK_q:
+					quit = 1;
+					break;
+				default:
+					break;
+				}
+				break;
 			default:
 				break;
 			}
