@@ -1,6 +1,35 @@
 #include <SDL2/SDL.h>
 
+#include <err.h>
+#include <math.h>
+#include <stdbool.h>
+
 #include "utils.h"
+
+void *
+smalloc(size_t size)
+{
+	void *ret;
+	if ((ret = malloc(size)) == NULL)
+		errx(1, "Can't malloc() %zu bytes", size);
+	return (ret);
+}
+void *
+srealloc(void* p, size_t size)
+{
+	void *ret;
+	if ((ret = realloc(p, size)) == NULL)
+		errx(1, "Can't realloc() %zu bytes", size);
+	return (ret);
+}
+void *
+scalloc(size_t n, size_t size)
+{
+	void *ret;
+	if ((ret = calloc(n, size)) == NULL)
+		errx(1, "Can't calloc() %zu objects %zu bytes each", n, size);
+	return (ret);
+}
 
 void
 get_color_components(Uint32 hex, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a)
@@ -9,4 +38,53 @@ get_color_components(Uint32 hex, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a)
 	*g = (hex >> (2 * 8)) & 0xFF;
 	*b = (hex >> (1 * 8)) & 0xFF;
 	*a = (hex >> (0 * 8)) & 0xFF;
+}
+
+bool
+time2str(const Time *time, char *str, size_t str_sz)
+{
+	if (time == NULL || str == NULL || str_sz <= 0)
+		return (false);
+	size_t pos = 0;
+	int n;
+#define TIME2STR_HANDLE(FIELD, WORD) do {					\
+	if (time->FIELD > 0) {							\
+		n = snprintf(str + pos, str_sz - pos, "%d " #WORD, time->FIELD);\
+		if (n < 0 || n >= (str_sz - pos))				\
+			return (false);					\
+		pos += (size_t)n;						\
+	}									\
+} while (0);
+	TIME2STR_HANDLE(years, "year");
+	TIME2STR_HANDLE(days, "day");
+	n = snprintf(str + pos, str_sz - pos, "%02d hours %02d mins",
+	    time->hours, time->mins);
+	return (n > 0 && n < (str_sz - pos));
+}
+
+bool
+time2calendar_str(const Time *time, char *str, size_t str_sz)
+{
+	if (time == NULL || str == NULL || str_sz <= 0)
+		return (false);
+	int n = snprintf(str, str_sz, "Year %d day %d %02d:%02d", time->years,
+	    time->days, time->hours, time->mins);
+	return (n >= 0 && n < str_sz);
+}
+
+static const int64_t TIME_FACTORS[TIME_UNIT_COUNT] = {
+	[TIME_MS] = 1LL,
+	[TIME_S] = 1000LL,
+	[TIME_M] = 60LL * 1000,
+	[TIME_H] = 60LL * 60 * 1000,
+	[TIME_D] = 24LL * 60 * 60 * 1000,
+	[TIME_Y] = 365LL * 24 * 60 * 60 * 1000,
+};
+int64_t
+time_convert(int64_t amount, Time_unit from, Time_unit to)
+{
+	if (from == to)
+		return (amount);
+	int64_t ms = roundf(amount * TIME_FACTORS[from]);
+	return (ms / TIME_FACTORS[to]);
 }

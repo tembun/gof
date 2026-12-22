@@ -1,6 +1,27 @@
 #ifndef GAME_H_
 #define GAME_H_
+#include "utils.h"
+
 #define GAME_BG 0xC1E6B0FF
 
+#define TICK_UNIT 30			/* Amount of minutes in one tick */
+
+typedef struct {
+	float tick_total;
+	int tick;
+	int ups;			/* Units per second */
+	int tps;			/* Tick per second */
+} Game;
+
+int tick2unit(int tick);
+int unit2tick(int unit);
+bool unit2time(int unit, Time *time);
+bool unit2time_str(int unit, char *str, size_t str_sz);
+bool unit2time_calendar_str(int unit, char *str, size_t str_sz);
+bool tick2time(int tick, Time *time);
+bool tick2time_str(int tick, char *str, size_t str_sz);
+bool tick2time_calendar_str(int tick, char *str, size_t str_sz);
+void init_game(Game *game);
+void game_tick(Game *game, Uint32 dt);
 void render_game(SDL_Renderer *renderer);
 #endif /* GAME_H_ */

@@ -12,11 +12,16 @@
 #include "sdl.h"
 
 void
-main_loop(SDL_Window *win, SDL_Renderer *renderer)
+main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 {
 	bool quit = false;
+	bool is_paused = false;
+	Uint32 prev_t = SDL_GetTicks();
 	while (!quit) {
 		SDL_Event ev;
+		Uint32 current_t = SDL_GetTicks();
+		Uint32 dt = current_t - prev_t;
+		prev_t = current_t;
 		while (SDL_PollEvent(&ev)) {
 			switch (ev.type) {
 			case SDL_QUIT:
@@ -25,6 +30,9 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer)
 			default:
 				break;
 			}
+		}
+		if (!is_paused) {
+			game_tick(game, dt);
 		}
 		render_game(renderer);
 		SDL_RenderPresent(renderer);
@@ -38,6 +46,8 @@ main(int argc, char **argv)
 	SDL_Window *win;
 	SDL_Renderer *renderer;
 	init_sdl(&win, &renderer);
-	main_loop(win, renderer);
+	Game game;
+	init_game(&game);
+	main_loop(win, renderer, &game);
 	return (0);
 }
