@@ -119,9 +119,8 @@ handle_game_keypress(Game *game, SDL_Keycode key)
 void
 update_game(Game *game, Uint32 dt)
 {
-	if (!game->is_paused) {
+	if (!game->is_paused)
 		game_tick(game, dt);
-	}
 }
 
 void
