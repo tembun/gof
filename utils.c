@@ -49,7 +49,7 @@ time2str(const Time *time, char *str, size_t str_sz)
 	int n;
 #define TIME2STR_HANDLE(FIELD, WORD) do {					\
 	if (time->FIELD > 0) {							\
-		n = snprintf(str + pos, str_sz - pos, "%d " #WORD, time->FIELD);\
+		n = snprintf(str + pos, str_sz - pos, "%d " WORD " ", time->FIELD);\
 		if (n < 0 || n >= (str_sz - pos))				\
 			return (false);					\
 		pos += (size_t)n;						\
