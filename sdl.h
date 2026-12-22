@@ -1,7 +1,17 @@
 #ifndef SDL_H_
 #define SDL_H_
+
+typedef enum {
+	TEXT_POS_TOPLEFT,
+	TEXT_POS_TOPRIGHT,
+	TEXT_POS_BOTTOMLEFT,
+	TEXT_POS_BOTTOMRIGHT,
+} SDL_text_pos;
+
 int scc(int code);
 void *scp(void *p);
 void init_sdl(SDL_Window **win, SDL_Renderer **renderer);
 int sdl_set_draw_color(SDL_Renderer *renderer, Uint32 hex);
+int sdl_render_text_xy(SDL_Renderer *renderer, const char str[], Uint32 color, int x, int y);
+int sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 color, SDL_text_pos pos);
 #endif /* SDL_H_ */

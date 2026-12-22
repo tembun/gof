@@ -34,7 +34,7 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 		if (!is_paused) {
 			game_tick(game, dt);
 		}
-		render_game(renderer);
+		render_game(game, renderer);
 		SDL_RenderPresent(renderer);
 	}
 	SDL_Quit();

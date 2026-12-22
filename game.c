@@ -83,8 +83,18 @@ game_tick(Game *game, Uint32 dt)
 }
 
 void
-render_game(SDL_Renderer *renderer)
+render_game_stats(Game *game, SDL_Renderer *renderer)
+{
+	const size_t str_sz = 128;
+	char str[str_sz];
+	tick2time_calendar_str(game->tick, str, str_sz);
+	sdl_render_text_pos(renderer, str, 0xFF00FFFF, TEXT_POS_TOPLEFT);
+}
+
+void
+render_game(Game *game, SDL_Renderer *renderer)
 {
 	sdl_set_draw_color(renderer, GAME_BG);
 	scc(SDL_RenderClear(renderer));
+	render_game_stats(game, renderer);
 }

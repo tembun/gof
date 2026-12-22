@@ -1,10 +1,16 @@
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_ttf.h>
 
 #include <err.h>
 
+#include "sdl.h"
 #include "utils.h"
 
 #define SDL_ERR() do { err(1, "SDL error: %s\n", SDL_GetError()); } while (0);
+
+#define MAIN_FONT_NAME "TerminusBold.ttf"
+static const char *main_font_path = "assets/fonts/" MAIN_FONT_NAME;
+static const int main_font_size = 32;
 
 int
 scc(int code)
@@ -26,9 +32,71 @@ int
 sdl_set_draw_color(SDL_Renderer *renderer, Uint32 hex)
 {
 	Uint8 r, g, b, a;
-
 	get_color_components(hex, &r, &g, &b, &a);
 	return (scc(SDL_SetRenderDrawColor(renderer, r, g, b, a)));
+}
+
+void
+get_sdl_color(Uint32 hex, SDL_Color *color)
+{
+	get_color_components(hex, &(color->r), &(color->g), &(color->b), &(color->a));
+}
+
+SDL_Texture *
+sdl_get_text_texture(SDL_Renderer *renderer, SDL_Surface **surface, const char str[], Uint32 hex)
+{
+	TTF_Font *font = TTF_OpenFont(main_font_path, main_font_size);
+	if (font == NULL)
+		SDL_ERR();
+	SDL_Color color;
+	get_sdl_color(hex, &color);
+	scp(*surface = TTF_RenderUTF8_Blended(font, str, color));
+	TTF_CloseFont(font);
+	return (scp(SDL_CreateTextureFromSurface(renderer, *surface)));
+}
+int
+sdl_render_text_texture(SDL_Renderer *renderer, SDL_Texture *texture,
+    SDL_Surface *surface, int x, int y)
+{
+	SDL_Rect dst = {x, y, surface->w, surface->h};
+	return (scc(SDL_RenderCopy(renderer, texture, NULL, &dst)));
+}
+int
+sdl_render_text_xy(SDL_Renderer *renderer, const char str[], Uint32 hex, int x, int y)
+{
+	SDL_Surface *surface = NULL;
+	SDL_Texture *texture = sdl_get_text_texture(renderer, &surface, str, hex);
+	return (sdl_render_text_texture(renderer, texture, surface, x, y));
+}
+int
+sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_text_pos pos)
+{
+	int x, y, w, h;
+	const int margin = 10;
+	SDL_Surface *surface = NULL;
+	SDL_Texture *texture = sdl_get_text_texture(renderer, &surface, str, hex);
+	SDL_GetWindowSize(SDL_RenderGetWindow(renderer), &w, &h);
+	int max_x = w - margin - surface->w;
+	int max_y = h - margin - surface->h;
+	switch (pos) {
+	case TEXT_POS_TOPLEFT:
+		x = margin;
+		y = margin;
+		break;
+	case TEXT_POS_TOPRIGHT:
+		x = max_x;
+		y = margin;
+		break;
+	case TEXT_POS_BOTTOMLEFT:
+		x = margin;
+		y = max_y;
+		break;
+	case TEXT_POS_BOTTOMRIGHT:
+		x = max_x;
+		y = max_y;
+		break;
+	}
+	return (sdl_render_text_texture(renderer, texture, surface, x, y));
 }
 
 void
@@ -36,6 +104,8 @@ init_sdl(SDL_Window **win, SDL_Renderer **renderer)
 {
 	scc(SDL_Init(SDL_INIT_VIDEO));
 	atexit(SDL_Quit);
+	if (TTF_Init() < 0)
+		err(1, "TTF_Init(): %s", TTF_GetError());
 	*win = scp(SDL_CreateWindow("Game Of Fruits", 0, 0,
 		800, 600, SDL_WINDOW_RESIZABLE));
 	*renderer = scp(SDL_CreateRenderer(*win, -1, SDL_RENDERER_ACCELERATED));

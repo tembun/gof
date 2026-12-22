@@ -1,6 +1,6 @@
 CC =			cc
 CFLAGS_CHECK =		-Wall -Wpedantic
-PKGS =			sdl2
+PKGS =			sdl2 SDL2_ttf
 CFLAGS =		`pkg-config --cflags ${PKGS}`
 CFLAGS_RELEASE =	${CFLAGS_CHECK} -O2
 CFLAGS_DBG =		-DDEBUG
