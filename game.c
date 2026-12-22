@@ -138,6 +138,8 @@ game_dec_ups_big(Game *game)
 void
 init_game(Game *game)
 {
+	game->w = GAME_W;
+	game->h = GAME_H;
 	game->is_paused = false;
 	game->tick_total = 0;
 	game->tick = 0;
