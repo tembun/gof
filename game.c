@@ -67,21 +67,6 @@ tick2time_calendar_str(int tick, char *str, size_t str_sz)
 }
 
 void
-init_game(Game *game)
-{
-	game->is_paused = false;
-	game->tick_total = 0;
-	game->tick = 0;
-	game->ups = UPS_DEFAULT;
-	game->tps = unit2tick(game->ups);
-#ifdef DEBUG
-	game->is_stats = true;
-#else
-	game->is_stats = false;
-#endif /* DEBUG */
-}
-
-void
 game_tick(Game *game, Uint32 dt)
 {
 	game->tick_total += game->tps * (dt / 1000.0f);
@@ -116,7 +101,56 @@ game_toggle_stats(Game *game)
 }
 
 void
-handle_game_keypress(Game *game, SDL_Keycode key)
+game_set_ups(Game *game, int ups)
+{
+	int new_ups = ups;
+	if (new_ups <= 0)
+		new_ups = UPS_STEP_SMALL;
+	game->ups = new_ups;
+	game->tps = unit2tick(game->ups);
+}
+void
+game_inc_ups(Game *game, int inc)
+{
+	game_set_ups(game, game->ups + inc);
+}
+void
+game_inc_ups_small(Game *game)
+{
+	game_inc_ups(game, UPS_STEP_SMALL);
+}
+void
+game_dec_ups_small(Game *game)
+{
+	game_inc_ups(game, -UPS_STEP_SMALL);
+}
+void
+game_inc_ups_big(Game *game)
+{
+	game_inc_ups(game, UPS_STEP_BIG);
+}
+void
+game_dec_ups_big(Game *game)
+{
+	game_inc_ups(game, -UPS_STEP_BIG);
+}
+
+void
+init_game(Game *game)
+{
+	game->is_paused = false;
+	game->tick_total = 0;
+	game->tick = 0;
+	game_set_ups(game, UPS_DEFAULT);
+#ifdef DEBUG
+	game->is_stats = true;
+#else
+	game->is_stats = false;
+#endif /* DEBUG */
+}
+
+void
+handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 {
 	switch (key) {
 	case SDLK_SPACE:
@@ -124,6 +158,18 @@ handle_game_keypress(Game *game, SDL_Keycode key)
 		break;
 	case SDLK_v:
 		game_toggle_stats(game);
+		break;
+	case SDLK_UP:
+		if (mod == KMOD_LSHIFT)
+			game_inc_ups_big(game);
+		else
+			game_inc_ups_small(game);
+		break;
+	case SDLK_DOWN:
+		if (mod == KMOD_LSHIFT)
+			game_dec_ups_big(game);
+		else
+			game_dec_ups_small(game);
 		break;
 	default:
 		break;

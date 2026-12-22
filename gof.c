@@ -26,16 +26,18 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 			case SDL_QUIT:
 				quit = 1;
 				break;
-			case SDL_KEYDOWN:
-				switch (ev.key.keysym.sym) {
+			case SDL_KEYDOWN: {
+				SDL_Keysym keysym = ev.key.keysym;
+				switch (keysym.sym) {
 				case SDLK_q:
 					quit = 1;
 					break;
 				default:
-					handle_game_keypress(game, ev.key.keysym.sym);
+					handle_game_keypress(game, keysym.sym, keysym.mod);
 					break;
 				}
 				break;
+			}
 			default:
 				break;
 			}
