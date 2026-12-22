@@ -15,7 +15,6 @@ void
 main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 {
 	bool quit = false;
-	bool is_paused = false;
 	Uint32 prev_t = SDL_GetTicks();
 	while (!quit) {
 		SDL_Event ev;
@@ -33,6 +32,7 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 					quit = 1;
 					break;
 				default:
+					handle_game_keypress(game, ev.key.keysym.sym);
 					break;
 				}
 				break;
@@ -40,9 +40,7 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 				break;
 			}
 		}
-		if (!is_paused) {
-			game_tick(game, dt);
-		}
+		update_game(game, dt);
 		render_game(game, renderer);
 		SDL_RenderPresent(renderer);
 	}

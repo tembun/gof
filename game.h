@@ -1,5 +1,7 @@
 #ifndef GAME_H_
 #define GAME_H_
+#include <SDL2/SDL.h>
+
 #include "utils.h"
 
 #define GAME_BG 0xC1E6B0FF
@@ -7,6 +9,7 @@
 #define TICK_UNIT 30			/* Amount of minutes in one tick */
 
 typedef struct {
+	bool is_paused;
 	float tick_total;
 	int tick;
 	int ups;			/* Units per second */
@@ -23,5 +26,7 @@ bool tick2time_str(int tick, char *str, size_t str_sz);
 bool tick2time_calendar_str(int tick, char *str, size_t str_sz);
 void init_game(Game *game);
 void game_tick(Game *game, Uint32 dt);
+void handle_game_keypress(Game *game, SDL_Keycode key);
+void update_game(Game *game, Uint32 dt);
 void render_game(Game *game, SDL_Renderer *renderer);
 #endif /* GAME_H_ */

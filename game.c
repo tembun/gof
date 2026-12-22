@@ -69,6 +69,7 @@ tick2time_calendar_str(int tick, char *str, size_t str_sz)
 void
 init_game(Game *game)
 {
+	game->is_paused = false;
 	game->tick_total = 0;
 	game->tick = 0;
 	game->ups = time_convert(1, TIME_D, TIME_M);
@@ -89,6 +90,32 @@ render_game_stats(Game *game, SDL_Renderer *renderer)
 	char str[str_sz];
 	tick2time_calendar_str(game->tick, str, str_sz);
 	sdl_render_text_pos(renderer, str, 0xFF00FFFF, TEXT_POS_TOPLEFT);
+}
+
+bool
+game_toggle_pause(Game *game)
+{
+	return (game->is_paused = !game->is_paused);
+}
+
+void
+handle_game_keypress(Game *game, SDL_Keycode key)
+{
+	switch (key) {
+	case SDLK_SPACE:
+		game_toggle_pause(game);
+		break;
+	default:
+		break;
+	}
+}
+
+void
+update_game(Game *game, Uint32 dt)
+{
+	if (!game->is_paused) {
+		game_tick(game, dt);
+	}
 }
 
 void
