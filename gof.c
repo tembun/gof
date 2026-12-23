@@ -59,5 +59,6 @@ main(int argc, char **argv)
 	init_game(&game);
 	main_loop(win, renderer, &game);
 	free_game(&game);
+	free_sdl();
 	return (0);
 }

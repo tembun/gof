@@ -107,6 +107,11 @@ init_main_font(void)
 	if ((main_font = TTF_OpenFont(main_font_path, main_font_size)) == NULL)
 		err(1, "TTF_OpenFont(): %s", TTF_GetError());
 }
+void
+free_main_font(void)
+{
+	TTF_CloseFont(main_font);
+}
 
 void
 init_sdl(SDL_Window **win, SDL_Renderer **renderer)
@@ -117,4 +122,9 @@ init_sdl(SDL_Window **win, SDL_Renderer **renderer)
 	*win = scp(SDL_CreateWindow("Game Of Fruits", 0, 0,
 		800, 600, SDL_WINDOW_RESIZABLE));
 	*renderer = scp(SDL_CreateRenderer(*win, -1, SDL_RENDERER_ACCELERATED));
+}
+void
+free_sdl(void)
+{
+	free_main_font();
 }
