@@ -127,4 +127,5 @@ void
 free_sdl(void)
 {
 	free_main_font();
+	SDL_Quit();
 }

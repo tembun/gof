@@ -46,7 +46,6 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 		render_game(game, renderer);
 		SDL_RenderPresent(renderer);
 	}
-	SDL_Quit();
 }
 
 int
