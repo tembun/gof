@@ -235,10 +235,16 @@ render_game(Game *game, SDL_Renderer *renderer)
 }
 
 void
-free_game(Game *game)
+free_game_humans(Game *game)
 {
 	size_t i;
 	DA_FOREACH(game->humans, i) {
 		free_human(DA_ITEM(game->humans, i));
 	}
+	DA_FREE(game->humans);
+}
+void
+free_game(Game *game)
+{
+	free_game_humans(game);
 }

@@ -36,6 +36,14 @@
 	} while (0)
 #define DA_FOREACH(da, var)			\
 	for (var = 0; var < DA_COUNT(da); var++)
+#define DA_FREE_ITEMS(da)			\
+	do {					\
+		free(da.items);		\
+	} while (0)
+#define DA_FREE(da)				\
+	do {					\
+		DA_FREE_ITEMS(da);		\
+	} while (0)
 
 typedef struct {
 	int years;
