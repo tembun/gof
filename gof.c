@@ -58,5 +58,6 @@ main(int argc, char **argv)
 	Game game;
 	init_game(&game);
 	main_loop(win, renderer, &game);
+	free_game(&game);
 	return (0);
 }

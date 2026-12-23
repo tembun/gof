@@ -44,4 +44,5 @@ void game_tick(Game *game, Uint32 dt);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
 void update_game(Game *game, Uint32 dt);
 void render_game(Game *game, SDL_Renderer *renderer);
+void free_game(Game *game);
 #endif /* GAME_H_ */
