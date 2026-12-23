@@ -6,6 +6,7 @@ CFLAGS_RELEASE =	${CFLAGS_CHECK} -O2
 CFLAGS_DBG =		-DDEBUG
 CFLAGS_DEBUG =		-g ${CFLAGS_DBG}
 CFLAGS_DEV =		${CFLAGS_CHECK} ${CFLAGS_DBG}
+CFLAGS_PREPROC =	-E
 INCS =			-I/usr/local/include
 LIBS =			-L/usr/local/lib -lm `pkg-config --libs ${PKGS}`
 PREFIX =		/usr/local
@@ -24,6 +25,9 @@ dev: ${SRC_ALL}
 
 debug: ${SRC_ALL}
 	${CC} ${CFLAGS} ${CFLAGS_DEBUG} -o ${BIN} ${INCS} ${LIBS} ${SRC}
+
+preproc: ${SRC_ALL}
+	${CC} ${CFLAGS} ${CFLAGS_DEV} ${CFLAGS_PREPROC} ${INCS} ${SRC}
 
 release: ${SRC_ALL}
 	${CC} ${CFLAGS} ${CFLAGS_RELEASE} -o ${BIN} ${INCS} ${LIBS} ${SRC}
