@@ -100,7 +100,7 @@ sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_te
 }
 
 void
-init_font(void)
+init_main_font(void)
 {
 	if (TTF_Init() < 0)
 		err(1, "TTF_Init(): %s", TTF_GetError());
@@ -113,7 +113,7 @@ init_sdl(SDL_Window **win, SDL_Renderer **renderer)
 {
 	scc(SDL_Init(SDL_INIT_VIDEO));
 	atexit(SDL_Quit);
-	init_font();
+	init_main_font();
 	*win = scp(SDL_CreateWindow("Game Of Fruits", 0, 0,
 		800, 600, SDL_WINDOW_RESIZABLE));
 	*renderer = scp(SDL_CreateRenderer(*win, -1, SDL_RENDERER_ACCELERATED));
