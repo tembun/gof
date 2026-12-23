@@ -53,6 +53,7 @@ bool unit2time_calendar_str(int unit, char *str, size_t str_sz);
 bool tick2time(int tick, Time *time);
 bool tick2time_str(int tick, char *str, size_t str_sz);
 bool tick2time_calendar_str(int tick, char *str, size_t str_sz);
+void update_game_win_size(Game *game, int win_w, int win_h);
 void init_game(Game *game, int win_w, int win_h);
 void game_tick(Game *game, Uint32 dt);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
