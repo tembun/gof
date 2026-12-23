@@ -88,3 +88,9 @@ time_convert(int64_t amount, Time_unit from, Time_unit to)
 	int64_t ms = roundf(amount * TIME_FACTORS[from]);
 	return (ms / TIME_FACTORS[to]);
 }
+
+bool
+are_same_poss(Point *pos1, Point *pos2)
+{
+	return (pos1->x == pos2->x && pos1->y == pos2->y);
+}

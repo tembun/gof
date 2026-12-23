@@ -135,6 +135,45 @@ game_dec_ups_big(Game *game)
 	game_inc_ups(game, -UPS_STEP_BIG);
 }
 
+bool
+is_world_pos_free(Game *game, Point *pos)
+{
+	size_t i;
+	DA_FOREACH(game->humans, i) {
+		if (are_same_poss(DA_ITEM(game->humans, i)->pos, pos)) {
+			return (false);
+		}
+	}
+	return (true);
+}
+Point *
+get_random_world_pos(Game *game, Point *pos)
+{
+	pos->x = arc4random_uniform(game->w);
+	pos->y = arc4random_uniform(game->h);
+	return (pos);
+}
+Point *
+get_random_free_world_pos(Game *game, Point *pos)
+{
+	do {
+		get_random_world_pos(game, pos);
+	} while (!is_world_pos_free(game, pos));
+	return (pos);
+}
+
+void
+init_game_humans(Game *game)
+{
+	game->humans = DA_INITIALIZER(Humans);
+	for (int i = 0; i < HUMANS_COUNT_INITIAL; i++) {
+		Point *pos = scalloc(1, sizeof(Point));
+		get_random_free_world_pos(game, pos);
+		Human *human = create_human(get_random_free_world_pos(game, pos));
+		DA_PUSH(game->humans, human);
+	}
+}
+
 void
 init_game(Game *game)
 {
@@ -149,6 +188,7 @@ init_game(Game *game)
 #else
 	game->is_stats = false;
 #endif /* DEBUG */
+	init_game_humans(game);
 }
 
 void

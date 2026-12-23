@@ -2,6 +2,7 @@
 #define GAME_H_
 #include <SDL2/SDL.h>
 
+#include "human.h"
 #include "utils.h"
 
 #define GAME_BG 0xC1E6B0FF
@@ -13,6 +14,10 @@
 #define UPS_DEFAULT time_convert(1, TIME_D, TIME_M)
 #define UPS_STEP_SMALL UPS_DEFAULT
 #define UPS_STEP_BIG (UPS_STEP_SMALL) * 100
+/* TODO: make initial humans count customizable (via text input). */
+#define HUMANS_COUNT_INITIAL 500
+
+DA_STRUCT(Humans, Human);
 
 typedef struct {
 	int w;			/* Width in meters */
@@ -23,6 +28,7 @@ typedef struct {
 	int ups;			/* Units per second */
 	int tps;			/* Tick per second */
 	bool is_stats;		/* Are stats visible on the screen */
+	Humans humans;		/* All humans in the world */
 } Game;
 
 int tick2unit(int tick);

@@ -13,8 +13,8 @@ PREFIX =		/usr/local
 BINDIR =		bin
 BIN_MODE =		0755
 STRIP =		strip
-SRC =			gof.c game.c sdl.c utils.c
-HEADERS =		game.h sdl.h utils.h
+SRC =			gof.c game.c human.c sdl.c utils.c
+HEADERS =		game.h human.h sdl.h utils.h
 SRC_ALL =		${SRC} ${HEADERS}
 BIN =			gof
 
