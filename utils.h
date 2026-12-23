@@ -4,6 +4,39 @@
 
 #include <stdbool.h>
 
+#define _DA_CAP_COEFF 2
+#define _DA_CAP_INIT 256
+#define DA_STRUCT(type_name, item_type)	\
+	typedef struct {			\
+		size_t len;			\
+		size_t cap;			\
+		item_type **items;		\
+	} type_name
+#define DA_INITIALIZER(type)			\
+	(type){ 0, 0, NULL }
+#define DA_ITEM(da, idx)			\
+	da.items[idx]
+#define DA_COUNT(da) \
+	da.len
+#define DA_PUSH(da, item)						\
+	do {								\
+		if (da.len >= da.cap)					\
+			da.items = realloc(da.items, ((da.cap *= _DA_CAP_COEFF) || \
+				(da.cap = _DA_CAP_INIT), da.cap) * sizeof(*da.items)); \
+		DA_ITEM(da, da.len++) = item;				\
+	} while (0)
+#define DA_REMOVE(da, idx)						\
+	do {								\
+		if (idx >= da.len)					\
+			break;						\
+		da.len--;						\
+		if (idx == da.len)					\
+			break;						\
+		memmove(da.items + idx, da.items + idx + 1, da.len - idx); \
+	} while (0)
+#define DA_FOREACH(da, var)			\
+	for (var = 0; var < DA_COUNT(da); var++)
+
 typedef struct {
 	int years;
 	int days;
