@@ -40,11 +40,12 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 			}
 			case SDL_WINDOWEVENT:
 				switch (ev.window.event) {
-				case SDL_WINDOWEVENT_RESIZED:
+				case SDL_WINDOWEVENT_RESIZED: {
 					int win_w = ev.window.data1;
 					int win_h = ev.window.data2;
 					update_game_win_size(game, win_w, win_h);
 					break;
+				}
 				default:
 					break;
 				}
