@@ -14,10 +14,14 @@
 	} type_name
 #define DA_INITIALIZER(type)			\
 	(type){ 0, 0, NULL }
+#define DA_ITEMS(da)				\
+	(da.items)
 #define DA_ITEM(da, idx)			\
-	da.items[idx]
+	(da.items[idx])
 #define DA_COUNT(da) \
-	da.len
+	(da.len)
+#define DA_HAS(da, i) \
+	(i < DA_COUNT(da))
 #define DA_PUSH(da, item)						\
 	do {								\
 		if (da.len >= da.cap)					\
@@ -29,20 +33,28 @@
 	do {								\
 		if (idx >= da.len)					\
 			break;						\
-		da.len--;						\
+		DA_COUNT(da)--;					\
 		if (idx == da.len)					\
 			break;						\
 		memmove(da.items + idx, da.items + idx + 1, da.len - idx); \
 	} while (0)
 #define DA_FOREACH(da, var)			\
 	for (var = 0; var < DA_COUNT(da); var++)
-#define DA_FREE_ITEMS(da)			\
+#define DA_RESET_ITEMS(da, var)		\
 	do {					\
+		DA_FOREACH(da, var) {		\
+			free(DA_ITEM(da, var));	\
+		}				\
+		DA_COUNT(da) = 0;		\
+	} while (0)
+#define DA_FREE_ITEMS(da, var)			\
+	  do {					\
+		DA_RESET_ITEMS(da, var);	\
 		free(da.items);		\
 	} while (0)
-#define DA_FREE(da)				\
+#define DA_FREE(da, var)			\
 	do {					\
-		DA_FREE_ITEMS(da);		\
+		DA_FREE_ITEMS(da, var);	\
 	} while (0)
 
 typedef struct {
@@ -66,6 +78,19 @@ typedef struct {
 	int x;
 	int y;
 } Point;
+typedef struct {
+	int w;
+	int h;
+} Size;
+
+typedef struct {
+	int row;
+	int col;
+} Grid_pos;
+typedef struct {
+	int cols;
+	int rows;
+} Grid_size;
 
 void *smalloc(size_t size);
 void *srealloc(void *p, size_t size);
@@ -75,4 +100,6 @@ bool time2str(const Time *time, char *str, size_t str_sz);
 bool time2calendar_str(const Time *time, char *str, size_t str_sz);
 void get_color_components(Uint32 hex, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a);
 bool are_same_poss(Point *pos1, Point *pos2);
+Grid_pos *idx2grid_pos(int idx, int cols, Grid_pos *grid_pos);
+int grid_pos2idx(Grid_pos *grid_pos, int cols);
 #endif /* UTILS_H_ */

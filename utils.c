@@ -94,3 +94,16 @@ are_same_poss(Point *pos1, Point *pos2)
 {
 	return (pos1->x == pos2->x && pos1->y == pos2->y);
 }
+
+Grid_pos *
+idx2grid_pos(int idx, int cols, Grid_pos *grid_pos)
+{
+	grid_pos->row = floorf(idx / cols);
+	grid_pos->col = (idx % cols);
+	return (grid_pos);
+}
+int
+grid_pos2idx(Grid_pos *grid_pos, int cols)
+{
+	return (grid_pos->row * cols + grid_pos->col);
+}

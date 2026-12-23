@@ -55,7 +55,9 @@ main(int argc, char **argv)
 	SDL_Renderer *renderer;
 	init_sdl(&win, &renderer);
 	Game game;
-	init_game(&game);
+	int win_w, win_h;
+	SDL_GetWindowSize(win, &win_w, &win_h);
+	init_game(&game, win_w, win_h);
 	main_loop(win, renderer, &game);
 	free_game(&game);
 	free_sdl();

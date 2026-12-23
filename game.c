@@ -140,17 +140,30 @@ is_world_pos_free(Game *game, Point *pos)
 {
 	size_t i;
 	DA_FOREACH(game->humans, i) {
-		if (are_same_poss(DA_ITEM(game->humans, i)->pos, pos)) {
+		if (are_same_poss(&DA_ITEM(game->humans, i)->pos, pos)) {
 			return (false);
 		}
 	}
 	return (true);
 }
+int
+px2world(Game *game, int px)
+{
+	return (ceilf((float)px / CELL_SIZE_PX) * game->cell_size);
+}
+bool
+is_world_pos_visible(Game *game, Point *pos)
+{
+	int rightmost_x = game->cam.x + px2world(game, game->win_size.w);
+	int bottommost_y = game->cam.y + px2world(game, game->win_size.h);
+	return (pos->x >= game->cam.x && pos->y >= game->cam.y && pos->x <=
+	    rightmost_x && pos->y <= bottommost_y);
+}
 Point *
 get_random_world_pos(Game *game, Point *pos)
 {
-	pos->x = arc4random_uniform(game->w);
-	pos->y = arc4random_uniform(game->h);
+	pos->x = arc4random_uniform(game->size.w);
+	pos->y = arc4random_uniform(game->size.h);
 	return (pos);
 }
 Point *
@@ -160,6 +173,34 @@ get_random_free_world_pos(Game *game, Point *pos)
 		get_random_world_pos(game, pos);
 	} while (!is_world_pos_free(game, pos));
 	return (pos);
+}
+Grid_pos *
+idx2game_grid_pos(Game *game, int idx, Grid_pos *grid_pos)
+{
+	return (idx2grid_pos(idx, game->grid_size.cols, grid_pos));
+}
+Point *
+pos2screen(Game *game, Point *pos, Point *screen_pos)
+{
+	screen_pos->x = floorf((float)(pos->x - game->cam.x) / game->cell_size) * CELL_SIZE_PX;
+	screen_pos->y = floorf((float)(pos->y - game->cam.y) / game->cell_size) * CELL_SIZE_PX;
+	return (screen_pos);
+}
+Grid_pos *
+pos2grid_pos(Game *game, Point *pos, Grid_pos *grid_pos)
+{
+	Point screen_pos;
+	pos2screen(game, pos, &screen_pos);
+	grid_pos->row = floorf((float)screen_pos.y / CELL_SIZE_PX);
+	grid_pos->col = floorf((float)screen_pos.x / CELL_SIZE_PX);
+	return (grid_pos);
+}
+int
+pos2cell_idx(Game *game, Point *pos)
+{
+	Grid_pos grid_pos;
+	pos2grid_pos(game, pos, &grid_pos);
+	return grid_pos2idx(&grid_pos, game->grid_size.cols);
 }
 
 void
@@ -175,10 +216,63 @@ init_game_humans(Game *game)
 }
 
 void
-init_game(Game *game)
+init_game_cells(Game *game)
 {
-	game->w = GAME_W;
-	game->h = GAME_H;
+	game->cells = DA_INITIALIZER(Cells);
+}
+Cell *
+create_game_cell(Game *game, size_t idx)
+{
+	Grid_pos grid_pos;
+	idx2game_grid_pos(game, idx, &grid_pos);
+	Cell *cell = scalloc(1, sizeof(Cell));
+	cell->grid_pos = grid_pos;
+	return (cell);
+}
+Cell *
+get_set_game_cell(Game *game, size_t idx)
+{
+	if (!DA_HAS(game->cells, idx)) {
+		Cell *cell = create_game_cell(game, idx);
+		DA_PUSH(game->cells, cell);
+		return (cell);
+	}
+	return (DA_ITEM(game->cells, idx));
+}
+void
+compute_game_cells(Game *game)
+{
+	size_t i;
+	DA_RESET_ITEMS(game->cells, i);
+	DA_FOREACH(game->humans, i) {
+		Human *human = DA_ITEM(game->humans, i);
+		if (is_world_pos_visible(game, &human->pos)) {
+			int idx = pos2cell_idx(game, &human->pos);
+			Cell *cell = get_set_game_cell(game, idx);
+			DA_PUSH(cell->humans, human);
+		}
+	}
+}
+
+void
+init_game_cam(Game *game)
+{
+	game->cam = (Point){0, 0};
+}
+
+void
+set_game_win_size(Game *game, int win_w, int win_h)
+{
+	game->win_size = (Size){win_w, win_h};
+	game->grid_size = (Grid_size){win_h / CELL_SIZE_PX, win_w / CELL_SIZE_PX};
+}
+
+void
+init_game(Game *game, int win_w, int win_h)
+{
+	set_game_win_size(game, win_w, win_h);
+	game->size = (Size){GAME_W, GAME_H};
+	game->cell_size = CELL_SIZE_INITIAL;
 	game->is_paused = false;
 	game->tick_total = 0;
 	game->tick = 0;
@@ -188,7 +282,10 @@ init_game(Game *game)
 #else
 	game->is_stats = false;
 #endif /* DEBUG */
+	init_game_cam(game);
 	init_game_humans(game);
+	init_game_cells(game);
+	compute_game_cells(game);
 }
 
 void
@@ -241,7 +338,7 @@ free_game_humans(Game *game)
 	DA_FOREACH(game->humans, i) {
 		free_human(DA_ITEM(game->humans, i));
 	}
-	DA_FREE(game->humans);
+	DA_FREE(game->humans, i);
 }
 void
 free_game(Game *game)

@@ -3,7 +3,7 @@
 #include "utils.h"
 
 typedef struct {
-	Point *pos;
+	Point pos;
 } Human;
 
 Human *create_human(Point *pos);
