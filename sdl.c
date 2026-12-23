@@ -8,9 +8,13 @@
 
 #define SDL_ERR() do { err(1, "SDL error: %s\n", SDL_GetError()); } while (0);
 
+/*
+ * Main font is used everywhere in the app (for simplicity).
+ */
 #define MAIN_FONT_NAME "TerminusBold.ttf"
 static const char *main_font_path = "assets/fonts/" MAIN_FONT_NAME;
 static const int main_font_size = 32;
+static TTF_Font *main_font = NULL;
 
 int
 scc(int code)
@@ -45,13 +49,9 @@ get_sdl_color(Uint32 hex, SDL_Color *color)
 SDL_Texture *
 sdl_get_text_texture(SDL_Renderer *renderer, SDL_Surface **surface, const char str[], Uint32 hex)
 {
-	TTF_Font *font = TTF_OpenFont(main_font_path, main_font_size);
-	if (font == NULL)
-		SDL_ERR();
 	SDL_Color color;
 	get_sdl_color(hex, &color);
-	scp(*surface = TTF_RenderUTF8_Blended(font, str, color));
-	TTF_CloseFont(font);
+	scp(*surface = TTF_RenderUTF8_Blended(main_font, str, color));
 	return (scp(SDL_CreateTextureFromSurface(renderer, *surface)));
 }
 int
@@ -100,12 +100,20 @@ sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_te
 }
 
 void
+init_font(void)
+{
+	if (TTF_Init() < 0)
+		err(1, "TTF_Init(): %s", TTF_GetError());
+	if ((main_font = TTF_OpenFont(main_font_path, main_font_size)) == NULL)
+		err(1, "TTF_OpenFont(): %s", TTF_GetError());
+}
+
+void
 init_sdl(SDL_Window **win, SDL_Renderer **renderer)
 {
 	scc(SDL_Init(SDL_INIT_VIDEO));
 	atexit(SDL_Quit);
-	if (TTF_Init() < 0)
-		err(1, "TTF_Init(): %s", TTF_GetError());
+	init_font();
 	*win = scp(SDL_CreateWindow("Game Of Fruits", 0, 0,
 		800, 600, SDL_WINDOW_RESIZABLE));
 	*renderer = scp(SDL_CreateRenderer(*win, -1, SDL_RENDERER_ACCELERATED));
