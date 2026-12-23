@@ -266,6 +266,12 @@ set_game_win_size(Game *game, int win_w, int win_h)
 	game->win_size = (Size){win_w, win_h};
 	game->grid_size = (Grid_size){win_h / CELL_SIZE_PX, win_w / CELL_SIZE_PX};
 }
+void
+update_game_win_size(Game *game, int win_w, int win_h)
+{
+	set_game_win_size(game, win_w, win_h);
+	compute_game_cells(game);
+}
 
 void
 init_game(Game *game, int win_w, int win_h)
