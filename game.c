@@ -85,6 +85,10 @@ render_game_stats(Game *game, SDL_Renderer *renderer)
 	char ups_str[str_sz];
 	unit2time_str(game->ups, ups_str, str_sz);
 	sdl_render_text_pos(renderer, ups_str, GAME_STATS_FG, TEXT_POS_TOPRIGHT);
+
+	char cell_size_str[str_sz];
+	snprintf(cell_size_str, str_sz, "1 cell = %d m", game->cell_size);
+	sdl_render_text_pos(renderer, cell_size_str, GAME_STATS_FG, TEXT_POS_BOTTOMRIGHT);
 }
 
 bool
