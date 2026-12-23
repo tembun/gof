@@ -183,7 +183,7 @@ init_game(Game *game)
 	game->tick_total = 0;
 	game->tick = 0;
 	game_set_ups(game, UPS_DEFAULT);
-#ifdef DEBUG
+#ifndef NDEBUG
 	game->is_stats = true;
 #else
 	game->is_stats = false;
