@@ -6,6 +6,7 @@
 #include "utils.h"
 
 #define GAME_BG 0xC1E6B0FF
+#define GAME_STATS_FG 0xFF00FFFF
 
 /* TODO: make width and height customizable (via text input). */
 #define GAME_W 30000		/* In meters */

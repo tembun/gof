@@ -77,15 +77,14 @@ void
 render_game_stats(Game *game, SDL_Renderer *renderer)
 {
 	const size_t str_sz = 128;
-#define GAME_STATS_COLOR 0xFF00FFFF
 
 	char tick_str[str_sz];
 	tick2time_calendar_str(game->tick, tick_str, str_sz);
-	sdl_render_text_pos(renderer, tick_str, GAME_STATS_COLOR, TEXT_POS_TOPLEFT);
+	sdl_render_text_pos(renderer, tick_str, GAME_STATS_FG, TEXT_POS_TOPLEFT);
 
 	char ups_str[str_sz];
 	unit2time_str(game->ups, ups_str, str_sz);
-	sdl_render_text_pos(renderer, ups_str, GAME_STATS_COLOR, TEXT_POS_TOPRIGHT);
+	sdl_render_text_pos(renderer, ups_str, GAME_STATS_FG, TEXT_POS_TOPRIGHT);
 }
 
 bool
