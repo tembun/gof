@@ -96,7 +96,10 @@ sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_te
 		y = max_y;
 		break;
 	}
-	return (sdl_render_text_texture(renderer, texture, surface, x, y));
+	int result = sdl_render_text_texture(renderer, texture, surface, x, y);
+	SDL_FreeSurface(surface);
+	SDL_DestroyTexture(texture);
+	return (result);
 }
 
 void
