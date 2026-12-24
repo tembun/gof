@@ -114,6 +114,7 @@ void
 free_main_font(void)
 {
 	TTF_CloseFont(main_font);
+	TTF_Quit();
 }
 
 void
