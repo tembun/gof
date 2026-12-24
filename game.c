@@ -92,6 +92,10 @@ render_game_stats(Game *game, SDL_Renderer *renderer)
 	snprintf(cell_size_str, str_sz, "World: %dx%d, 1 cell = %d m", game->size.w,
 	    game->size.h, game->cell_size);
 	sdl_render_text_pos(renderer, cell_size_str, GAME_STATS_FG, TEXT_POS_BOTTOMRIGHT);
+
+	char cam_str[str_sz];
+	snprintf(cam_str, str_sz, "Offset: (%d, %d)", game->cam.x, game->cam.y);
+	sdl_render_text_pos(renderer, cam_str, GAME_STATS_FG, TEXT_POS_BOTTOMLEFT);
 }
 
 bool
@@ -325,6 +329,13 @@ handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 	default:
 		break;
 	}
+}
+
+void
+handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y)
+{
+	game->cam.x += (diff_x * game->cell_size / CELL_SIZE_PX);
+	game->cam.y += (diff_y * game->cell_size / CELL_SIZE_PX);
 }
 
 void

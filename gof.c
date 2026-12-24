@@ -16,6 +16,8 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 {
 	bool quit = false;
 	Uint32 prev_t = SDL_GetTicks();
+	Sint32 prev_x = 0;
+	Sint32 prev_y = 0;
 	while (!quit) {
 		SDL_Event ev;
 		Uint32 current_t = SDL_GetTicks();
@@ -38,6 +40,22 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 				}
 				break;
 			}
+			case SDL_MOUSEBUTTONDOWN:
+				prev_x = ev.button.x;
+				prev_y = ev.button.y;
+				break;
+			case SDL_MOUSEMOTION:
+				switch (ev.button.button) {
+				case SDL_MOUSE_BUTTON_LEFT:
+					handle_game_panning(game, prev_x - ev.button.x,
+					    prev_y - ev.button.y);
+					prev_x = ev.button.x;
+					prev_y = ev.button.y;
+					break;
+				default:
+					break;
+				}
+				break;
 			case SDL_WINDOWEVENT:
 				switch (ev.window.event) {
 				case SDL_WINDOWEVENT_RESIZED: {

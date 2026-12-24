@@ -8,6 +8,8 @@ typedef enum {
 	TEXT_POS_BOTTOMRIGHT,
 } SDL_text_pos;
 
+#define SDL_MOUSE_BUTTON_LEFT 1
+
 int scc(int code);
 void *scp(void *p);
 int sdl_set_draw_color(SDL_Renderer *renderer, Uint32 hex);
