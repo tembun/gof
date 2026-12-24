@@ -82,8 +82,10 @@ render_game_stats(Game *game, SDL_Renderer *renderer)
 	tick2time_calendar_str(game->tick, tick_str, str_sz);
 	sdl_render_text_pos(renderer, tick_str, GAME_STATS_FG, TEXT_POS_TOPLEFT);
 
+	char ups_time_str[str_sz];
+	unit2time_str(game->ups, ups_time_str, str_sz);
 	char ups_str[str_sz];
-	unit2time_str(game->ups, ups_str, str_sz);
+	snprintf(ups_str, str_sz, "Per second: %s", ups_time_str);
 	sdl_render_text_pos(renderer, ups_str, GAME_STATS_FG, TEXT_POS_TOPRIGHT);
 
 	char cell_size_str[str_sz];
