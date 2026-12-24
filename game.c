@@ -89,7 +89,8 @@ render_game_stats(Game *game, SDL_Renderer *renderer)
 	sdl_render_text_pos(renderer, ups_str, GAME_STATS_FG, TEXT_POS_TOPRIGHT);
 
 	char cell_size_str[str_sz];
-	snprintf(cell_size_str, str_sz, "1 cell = %d m", game->cell_size);
+	snprintf(cell_size_str, str_sz, "World: %dx%d, 1 cell = %d m", game->size.w,
+	    game->size.h, game->cell_size);
 	sdl_render_text_pos(renderer, cell_size_str, GAME_STATS_FG, TEXT_POS_BOTTOMRIGHT);
 }
 
