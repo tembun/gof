@@ -8,6 +8,8 @@ typedef enum {
 	TEXT_POS_BOTTOMRIGHT,
 } SDL_text_pos;
 
+typedef Uint32 Uint24;
+
 #define SDL_MOUSE_BUTTON_LEFT 1
 
 int scc(int code);

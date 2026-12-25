@@ -39,6 +39,11 @@ get_color_components(Uint32 hex, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a)
 	*b = (hex >> (1 * 8)) & 0xFF;
 	*a = (hex >> (0 * 8)) & 0xFF;
 }
+Uint32
+join_hex_and_alpha(Uint24 hex, Uint8 alpha)
+{
+	return ((hex << 8) | alpha);
+}
 
 bool
 time2str(const Time *time, char *str, size_t str_sz)
@@ -93,6 +98,11 @@ bool
 are_same_poss(Point *pos1, Point *pos2)
 {
 	return (pos1->x == pos2->x && pos1->y == pos2->y);
+}
+bool
+are_same_grid_poss(Grid_pos *grid_pos1, Grid_pos *grid_pos2)
+{
+	return (grid_pos1->row == grid_pos2->row && grid_pos1->col == grid_pos2->col);
 }
 
 Grid_pos *

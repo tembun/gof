@@ -4,6 +4,10 @@
 
 #include <stdbool.h>
 
+#include "sdl.h"
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
 #define _DA_CAP_COEFF 2
 #define _DA_CAP_INIT 256
 #define DA_STRUCT(type_name, item_type)	\
@@ -15,46 +19,42 @@
 #define DA_INITIALIZER(type)			\
 	(type){ 0, 0, NULL }
 #define DA_ITEMS(da)				\
-	(da.items)
+	((da).items)
 #define DA_ITEM(da, idx)			\
-	(da.items[idx])
+	((da).items[idx])
 #define DA_COUNT(da) \
-	(da.len)
+	((da).len)
 #define DA_HAS(da, i) \
 	(i < DA_COUNT(da))
 #define DA_PUSH(da, item)						\
 	do {								\
-		if (da.len >= da.cap)					\
-			da.items = realloc(da.items, ((da.cap *= _DA_CAP_COEFF) || \
-				(da.cap = _DA_CAP_INIT), da.cap) * sizeof(*da.items)); \
-		DA_ITEM(da, da.len++) = item;				\
+		if ((da).len >= (da).cap)				\
+			(da).items = realloc((da).items, (((da).cap *= _DA_CAP_COEFF) || \
+				((da).cap = _DA_CAP_INIT), (da).cap) * sizeof(*(da).items)); \
+		DA_ITEM(da, (da).len++) = item;			\
 	} while (0)
 #define DA_REMOVE(da, idx)						\
 	do {								\
-		if (idx >= da.len)					\
+		if (idx >= (da).len)					\
 			break;						\
 		DA_COUNT(da)--;					\
-		if (idx == da.len)					\
+		if (idx == (da).len)					\
 			break;						\
 		memcpy((da).items + idx, (da).items + idx + 1, ((da).len - idx) * sizeof(*(da).items)); \
 	} while (0)
 #define DA_FOREACH(da, var)			\
 	for (var = 0; var < DA_COUNT(da); var++)
-#define DA_RESET_ITEMS(da, var)		\
+#define DA_FREE_ITEMS(da, var)			\
 	do {					\
 		DA_FOREACH(da, var) {		\
 			free(DA_ITEM(da, var));	\
 		}				\
 		DA_COUNT(da) = 0;		\
 	} while (0)
-#define DA_FREE_ITEMS(da, var)			\
-	  do {					\
-		DA_RESET_ITEMS(da, var);	\
-		free(da.items);		\
-	} while (0)
-#define DA_FREE(da, var)			\
+#define DA_FREE(da)				\
 	do {					\
-		DA_FREE_ITEMS(da, var);	\
+		free(DA_ITEMS(da));		\
+		(da).cap = 0;			\
 	} while (0)
 
 typedef struct {
@@ -99,7 +99,9 @@ int64_t time_convert(int64_t amount, Time_unit from, Time_unit to);
 bool time2str(const Time *time, char *str, size_t str_sz);
 bool time2calendar_str(const Time *time, char *str, size_t str_sz);
 void get_color_components(Uint32 hex, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a);
+Uint32 join_hex_and_alpha(Uint24 hex, Uint8 alpha);
 bool are_same_poss(Point *pos1, Point *pos2);
+bool are_same_grid_poss(Grid_pos *grid_pos1, Grid_pos *grid_pos2);
 Grid_pos *idx2grid_pos(int idx, int cols, Grid_pos *grid_pos);
 int grid_pos2idx(Grid_pos *grid_pos, int cols);
 #endif /* UTILS_H_ */

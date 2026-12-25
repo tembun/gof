@@ -7,6 +7,12 @@
 #include "sdl.h"
 #include "utils.h"
 
+typedef struct {
+	int count;
+	Uint32 color;
+} Color_distribution_item;
+DA_STRUCT(Color_distribution, Color_distribution_item);
+
 inline int
 tick2unit(int tick)
 {
@@ -205,6 +211,13 @@ pos2grid_pos(Game *game, Point *pos, Grid_pos *grid_pos)
 	grid_pos->col = floorf((float)screen_pos.x / CELL_SIZE_PX);
 	return (grid_pos);
 }
+Point *
+grid_pos2screen(Game *game, Grid_pos *grid_pos, Point *pos)
+{
+	pos->x = grid_pos->col * CELL_SIZE_PX;
+	pos->y = grid_pos->row * CELL_SIZE_PX;
+	return (pos);
+}
 int
 pos2cell_idx(Game *game, Point *pos)
 {
@@ -231,34 +244,37 @@ init_game_cells(Game *game)
 	game->cells = DA_INITIALIZER(Cells);
 }
 Cell *
-create_game_cell(Game *game, size_t idx)
+create_game_cell(Grid_pos *grid_pos)
 {
-	Grid_pos grid_pos;
-	idx2game_grid_pos(game, idx, &grid_pos);
 	Cell *cell = scalloc(1, sizeof(Cell));
-	cell->grid_pos = grid_pos;
+	cell->grid_pos = *grid_pos;
 	return (cell);
 }
 Cell *
-get_set_game_cell(Game *game, size_t idx)
+get_set_game_cell(Game *game, Grid_pos *grid_pos)
 {
-	if (!DA_HAS(game->cells, idx)) {
-		Cell *cell = create_game_cell(game, idx);
-		DA_PUSH(game->cells, cell);
-		return (cell);
+	size_t i;
+	Cell *cell;
+	DA_FOREACH(game->cells, i) {
+		cell = DA_ITEM(game->cells, i);
+		if (are_same_grid_poss(&cell->grid_pos, grid_pos))
+			return (cell);
 	}
-	return (DA_ITEM(game->cells, idx));
+	cell = create_game_cell(grid_pos);
+	DA_PUSH(game->cells, cell);
+	return (cell);
 }
 void
 compute_game_cells(Game *game)
 {
 	size_t i;
-	DA_RESET_ITEMS(game->cells, i);
+	DA_FREE_ITEMS(game->cells, i);
 	DA_FOREACH(game->humans, i) {
 		Human *human = DA_ITEM(game->humans, i);
 		if (is_world_pos_visible(game, &human->pos)) {
-			int idx = pos2cell_idx(game, &human->pos);
-			Cell *cell = get_set_game_cell(game, idx);
+			Grid_pos grid_pos;
+			pos2grid_pos(game, &human->pos, &grid_pos);
+			Cell *cell = get_set_game_cell(game, &grid_pos);
 			DA_PUSH(cell->humans, human);
 		}
 	}
@@ -283,9 +299,116 @@ update_game_win_size(Game *game, int win_w, int win_h)
 	compute_game_cells(game);
 }
 
-void
-init_game(Game *game, int win_w, int win_h)
+Uint8
+get_game_cell_color_alpha(int count, int max_count)
 {
+	float alpha = logf(1.0f + count) / logf(1.0f + max_count);
+	return ((Uint8)(MIN(1.0f, alpha) * 255.0f));
+}
+typedef struct {
+	size_t idx;
+	float remainder;
+} Color_distribution_remainder_item;
+DA_STRUCT(Color_distribution_remainders, Color_distribution_remainder_item);
+int
+compare_color_distribution_remainders(const void *a, const void *b)
+{
+	const Color_distribution_remainder_item *item_a = a;
+	const Color_distribution_remainder_item *item_b = b;
+	if (item_a->remainder > item_b->remainder)
+		return (-1);
+	if (item_a->remainder < item_b->remainder)
+		return (1);
+	return (0);
+}
+
+Color_distribution *
+get_game_cell_color_distribution(Game *game, Cell *cell, Color_distribution *distribution)
+{
+	*distribution = DA_INITIALIZER(Color_distribution);
+	size_t humans_count = DA_COUNT(cell->humans);
+	size_t total_count = humans_count;
+	Color_distribution_remainders remainders = DA_INITIALIZER(Color_distribution_remainders);
+	int distributed = 0;
+	if (humans_count > 0) {
+		float humans_percent = ((float)humans_count / total_count) * 100;
+		Uint8 alpha = get_game_cell_color_alpha(humans_count, HUMANS_SATURATION_COUNT);
+		Uint32 color = join_hex_and_alpha(HUMAN_BG, alpha);
+		Color_distribution_item *item = scalloc(1, sizeof(Color_distribution_item));
+		float exact = CELL_AREA_PX * humans_percent / 100;
+		int count = floorf(exact);
+		item->count = count;
+		item->color = color;
+		DA_PUSH(*distribution, item);
+		distributed += count;
+		Color_distribution_remainder_item remainder_item = {
+			DA_COUNT(*distribution) - 1,
+			exact - count,
+		};
+		DA_PUSH(remainders, &remainder_item);
+	}
+
+	qsort(DA_ITEMS(remainders), DA_COUNT(remainders),
+	    sizeof(Color_distribution_remainder_item),
+	    compare_color_distribution_remainders);
+	int remaining = CELL_AREA_PX - distributed;
+	for (int i = 0; i < remaining; i++) {
+		size_t idx = DA_ITEM(remainders, i)->idx;
+		DA_ITEM(*distribution, idx)->count++;
+	}
+	DA_FREE(remainders);
+	return (distribution);
+}
+void
+fill_game_cell(Game *game, Cell *cell, Color_distribution *distribution)
+{
+	size_t i;
+	Point cell_screen_pos;
+	grid_pos2screen(game, &cell->grid_pos, &cell_screen_pos);
+	int cell_idx = 0;
+	DA_FOREACH(*distribution, i) {
+		Color_distribution_item *item = DA_ITEM(*distribution, i);
+		sdl_set_draw_color(game->renderer, item->color);
+		for (int j = 0; j < item->count; j++) {
+			int idx = cell_idx;
+			Grid_pos grid_pos;
+			idx2grid_pos(idx, CELL_SIZE_PX, &grid_pos);
+			int x = cell_screen_pos.x + grid_pos.col;
+			int y = cell_screen_pos.y + grid_pos.row;
+			SDL_Rect rect = {
+				x,
+				y,
+				1,
+				1,
+			};
+			scc(SDL_RenderFillRect(game->renderer, &rect));
+			cell_idx++;
+		}
+	}
+}
+void
+render_game_cell(Game *game, Cell *cell)
+{
+	Color_distribution color_distribution;
+	get_game_cell_color_distribution(game, cell, &color_distribution);
+	fill_game_cell(game, cell, &color_distribution);
+	size_t i;
+	DA_FREE_ITEMS(color_distribution, i);
+	DA_FREE(color_distribution);
+}
+void
+render_game_cells(Game *game)
+{
+	size_t i;
+	DA_FOREACH(game->cells, i) {
+		render_game_cell(game, DA_ITEM(game->cells, i));
+	}
+}
+
+void
+init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
+{
+	game->renderer = renderer;
 	set_game_win_size(game, win_w, win_h);
 	game->size = (Size){GAME_W, GAME_H};
 	game->cell_size = CELL_SIZE_INITIAL;
@@ -332,10 +455,17 @@ handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 }
 
 void
+update_game_cam(Game *game, int x, int y)
+{
+	game->cam.x = x;
+	game->cam.y = y;
+	compute_game_cells(game);
+}
+void
 handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y)
 {
-	game->cam.x += (diff_x * game->cell_size / CELL_SIZE_PX);
-	game->cam.y += (diff_y * game->cell_size / CELL_SIZE_PX);
+	update_game_cam(game, game->cam.x + diff_x * game->cell_size / CELL_SIZE_PX,
+	    game->cam.y + diff_y * game->cell_size / CELL_SIZE_PX);
 }
 
 void
@@ -350,6 +480,7 @@ render_game(Game *game, SDL_Renderer *renderer)
 {
 	sdl_set_draw_color(renderer, GAME_BG);
 	scc(SDL_RenderClear(renderer));
+	render_game_cells(game);
 	if (game->is_stats)
 		render_game_stats(game, renderer);
 }
@@ -361,7 +492,7 @@ free_game_humans(Game *game)
 	DA_FOREACH(game->humans, i) {
 		free_human(DA_ITEM(game->humans, i));
 	}
-	DA_FREE(game->humans, i);
+	DA_FREE(game->humans);
 }
 void
 free_game(Game *game)

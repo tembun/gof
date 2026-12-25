@@ -7,6 +7,7 @@
 
 #define GAME_BG 0xC1E6B0FF
 #define GAME_STATS_FG 0xFF00FFFF
+#define HUMAN_BG 0x000000
 
 /* TODO: make width and height customizable (via text input). */
 #define GAME_W 30000		/* In meters */
@@ -16,9 +17,11 @@
 #define UPS_STEP_SMALL UPS_DEFAULT
 #define UPS_STEP_BIG (UPS_STEP_SMALL) * 100
 /* TODO: make initial humans count customizable (via text input). */
-#define HUMANS_COUNT_INITIAL 500
+#define HUMANS_COUNT_INITIAL 1000
+#define HUMANS_SATURATION_COUNT 4
 
 #define CELL_SIZE_PX 5
+#define CELL_AREA_PX CELL_SIZE_PX * CELL_SIZE_PX
 #define CELL_SIZE_INITIAL 100
 
 DA_STRUCT(Humans, Human);
@@ -30,6 +33,7 @@ typedef struct {
 DA_STRUCT(Cells, Cell);
 
 typedef struct {
+	SDL_Renderer *renderer;
 	Size win_size;		/* Window size */
 	Size size;		/* World size in meters */
 	Point cam;		/* Position of the "camera" */
@@ -54,7 +58,7 @@ bool tick2time(int tick, Time *time);
 bool tick2time_str(int tick, char *str, size_t str_sz);
 bool tick2time_calendar_str(int tick, char *str, size_t str_sz);
 void update_game_win_size(Game *game, int win_w, int win_h);
-void init_game(Game *game, int win_w, int win_h);
+void init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h);
 void game_tick(Game *game, Uint32 dt);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
 void handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y);
