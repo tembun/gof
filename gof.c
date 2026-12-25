@@ -12,7 +12,7 @@
 #include "sdl.h"
 
 void
-main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
+main_loop(SDL_Renderer *renderer, Game *game)
 {
 	bool quit = false;
 	Uint32 prev_t = SDL_GetTicks();
@@ -79,7 +79,7 @@ main_loop(SDL_Window *win, SDL_Renderer *renderer, Game *game)
 }
 
 int
-main(int argc, char **argv)
+main(void)
 {
 	SDL_Window *win;
 	SDL_Renderer *renderer;
@@ -88,7 +88,7 @@ main(int argc, char **argv)
 	int win_w, win_h;
 	SDL_GetWindowSize(win, &win_w, &win_h);
 	init_game(&game, renderer, win_w, win_h);
-	main_loop(win, renderer, &game);
+	main_loop(renderer, &game);
 	free_game(&game);
 	free_sdl();
 	return (0);

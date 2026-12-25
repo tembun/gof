@@ -1,5 +1,5 @@
 CC =			cc
-CFLAGS_CHECK =		-Wall -Wpedantic
+CFLAGS_CHECK =		-Wall -Wextra -Wpedantic
 PKGS =			sdl2 SDL2_ttf
 CFLAGS =		`pkg-config --cflags ${PKGS}`
 CFLAGS_RELEASE =	${CFLAGS_CHECK} -O2 -DNDEBUG

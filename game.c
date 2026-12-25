@@ -212,7 +212,7 @@ pos2grid_pos(Game *game, Point *pos, Grid_pos *grid_pos)
 	return (grid_pos);
 }
 Point *
-grid_pos2screen(Game *game, Grid_pos *grid_pos, Point *pos)
+grid_pos2screen(Grid_pos *grid_pos, Point *pos)
 {
 	pos->x = grid_pos->col * CELL_SIZE_PX;
 	pos->y = grid_pos->row * CELL_SIZE_PX;
@@ -323,7 +323,7 @@ compare_color_distribution_remainders(const void *a, const void *b)
 }
 
 Color_distribution *
-get_game_cell_color_distribution(Game *game, Cell *cell, Color_distribution *distribution)
+get_game_cell_color_distribution(Cell *cell, Color_distribution *distribution)
 {
 	*distribution = DA_INITIALIZER(Color_distribution);
 	size_t humans_count = DA_COUNT(cell->humans);
@@ -364,7 +364,7 @@ fill_game_cell(Game *game, Cell *cell, Color_distribution *distribution)
 {
 	size_t i;
 	Point cell_screen_pos;
-	grid_pos2screen(game, &cell->grid_pos, &cell_screen_pos);
+	grid_pos2screen(&cell->grid_pos, &cell_screen_pos);
 	int cell_idx = 0;
 	DA_FOREACH(*distribution, i) {
 		Color_distribution_item *item = DA_ITEM(*distribution, i);
@@ -390,7 +390,7 @@ void
 render_game_cell(Game *game, Cell *cell)
 {
 	Color_distribution color_distribution;
-	get_game_cell_color_distribution(game, cell, &color_distribution);
+	get_game_cell_color_distribution(cell, &color_distribution);
 	fill_game_cell(game, cell, &color_distribution);
 	size_t i;
 	DA_FREE_ITEMS(color_distribution, i);

@@ -51,18 +51,18 @@ time2str(const Time *time, char *str, size_t str_sz)
 	if (time == NULL || str == NULL || str_sz <= 0)
 		return (false);
 	size_t pos = 0;
-	int n;
-#define TIME2STR_HANDLE(FIELD, WORD) do {					\
-	if (time->FIELD > 0) {							\
-		n = snprintf(str + pos, str_sz - pos, "%d " WORD " ", time->FIELD);\
-		if (n < 0 || n >= (str_sz - pos))				\
-			return (false);					\
-		pos += (size_t)n;						\
-	}									\
-} while (0);
+	size_t n;
+#define TIME2STR_HANDLE(FIELD, WORD) do {				\
+		if (time->FIELD > 0) {					\
+			n = (size_t)snprintf(str + pos, str_sz - pos, "%d " WORD " ", time->FIELD); \
+			if (n < 0 || n >= (str_sz - pos))		\
+				return (false);				\
+			pos += (size_t)n;				\
+		}							\
+	} while (0);
 	TIME2STR_HANDLE(years, "year");
 	TIME2STR_HANDLE(days, "day");
-	n = snprintf(str + pos, str_sz - pos, "%02d hours %02d mins",
+	n = (size_t)snprintf(str + pos, str_sz - pos, "%02d hours %02d mins",
 	    time->hours, time->mins);
 	return (n > 0 && n < (str_sz - pos));
 }
@@ -72,7 +72,7 @@ time2calendar_str(const Time *time, char *str, size_t str_sz)
 {
 	if (time == NULL || str == NULL || str_sz <= 0)
 		return (false);
-	int n = snprintf(str, str_sz, "Year %d day %d %02d:%02d", time->years,
+	size_t n = snprintf(str, str_sz, "Year %d day %d %02d:%02d", time->years,
 	    time->days, time->hours, time->mins);
 	return (n >= 0 && n < str_sz);
 }
