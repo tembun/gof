@@ -36,7 +36,7 @@
 		DA_COUNT(da)--;					\
 		if (idx == da.len)					\
 			break;						\
-		memmove(da.items + idx, da.items + idx + 1, da.len - idx); \
+		memcpy((da).items + idx, (da).items + idx + 1, ((da).len - idx) * sizeof(*(da).items)); \
 	} while (0)
 #define DA_FOREACH(da, var)			\
 	for (var = 0; var < DA_COUNT(da); var++)
