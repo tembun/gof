@@ -126,6 +126,7 @@ init_sdl(SDL_Window **win, SDL_Renderer **renderer)
 	*win = scp(SDL_CreateWindow("Game Of Fruits", 0, 0,
 		800, 600, SDL_WINDOW_RESIZABLE));
 	*renderer = scp(SDL_CreateRenderer(*win, -1, SDL_RENDERER_ACCELERATED));
+	SDL_SetRenderDrawBlendMode(*renderer, SDL_BLENDMODE_BLEND);
 }
 void
 free_sdl(void)
