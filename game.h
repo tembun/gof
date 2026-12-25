@@ -39,6 +39,7 @@ DA_STRUCT(Cells, Cell);
 typedef struct {
 	SDL_Renderer *renderer;
 	Size win_size;		/* Window size */
+	Point mouse_pos;	/* Current pointer position */
 	Size size;		/* World size in meters */
 	Point cam;		/* Position of the "camera" */
 	Cells cells;		/* Currently visible cells */
@@ -67,6 +68,9 @@ void game_tick(Game *game, Uint32 dt);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
 void handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y);
 void handle_game_mouse_wheel(Game *game, Sint32 diff_y);
+void handle_game_mouse_button_down(Game *game, Sint32 x, Sint32 y);
+void handle_game_mouse_move_button_left(Game *game, Sint32 x, Sint32 y);
+void handle_game_mouse_move(Game *game, Sint32 x, Sint32 y);
 void update_game(Game *game, Uint32 dt);
 void render_game(Game *game, SDL_Renderer *renderer);
 void free_game(Game *game);

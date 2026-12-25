@@ -167,6 +167,13 @@ px2world(Game *game, int px)
 {
 	return (ceilf((float)px / CELL_SIZE_PX) * game->cell_size);
 }
+Point *
+screen2world(Game *game, Point *screen_pos, Point *world_pos)
+{
+	world_pos->x = px2world(game, screen_pos->x);
+	world_pos->y = px2world(game, screen_pos->y);
+	return (world_pos);
+}
 bool
 is_world_pos_visible(Game *game, Point *pos)
 {
@@ -406,6 +413,12 @@ render_game_cells(Game *game)
 }
 
 void
+set_game_mouse_pos(Game *game, Sint32 x, Sint32 y)
+{
+	game->mouse_pos = (Point){x, y};
+}
+
+void
 init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
 {
 	game->renderer = renderer;
@@ -416,6 +429,7 @@ init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
 	game->tick_total = 0;
 	game->tick = 0;
 	game_set_ups(game, UPS_DEFAULT);
+	set_game_mouse_pos(game, 0, 0);
 #ifndef NDEBUG
 	game->is_stats = true;
 #else
@@ -455,23 +469,53 @@ handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 }
 
 void
-update_game_cam(Game *game, int x, int y)
+set_game_cam(Game *game, int x, int y)
 {
 	game->cam.x = x;
 	game->cam.y = y;
 	compute_game_cells(game);
 }
 void
+update_game_cam(Game *game, int diff_x, int diff_y)
+{
+	set_game_cam(game, game->cam.x + diff_x, game->cam.y + diff_y);
+}
+
+void
 handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y)
 {
-	update_game_cam(game, game->cam.x + diff_x * game->cell_size / CELL_SIZE_PX,
+	set_game_cam(game, game->cam.x + diff_x * game->cell_size / CELL_SIZE_PX,
 	    game->cam.y + diff_y * game->cell_size / CELL_SIZE_PX);
+}
+
+void
+handle_game_mouse_button_down(Game *game, Sint32 x, Sint32 y)
+{
+	set_game_mouse_pos(game, x, y);
+}
+
+void
+handle_game_mouse_move_button_left(Game *game, Sint32 x, Sint32 y)
+{
+	handle_game_panning(game, game->mouse_pos.x - x, game->mouse_pos.y - y);
+	set_game_mouse_pos(game, x, y);
+}
+void
+handle_game_mouse_move(Game *game, Sint32 x, Sint32 y)
+{
+	set_game_mouse_pos(game, x, y);
 }
 
 void
 update_game_cell_size(Game *game, int cell_size)
 {
+	Point world_pos_before_zoom;
+	screen2world(game, &game->mouse_pos, &world_pos_before_zoom);
 	game->cell_size = cell_size;
+	Point world_pos_after_zoom;
+	screen2world(game, &game->mouse_pos, &world_pos_after_zoom);
+	update_game_cam(game, world_pos_before_zoom.x - world_pos_after_zoom.x,
+	    world_pos_before_zoom.y - world_pos_after_zoom.y);
 	compute_game_cells(game);
 }
 void
