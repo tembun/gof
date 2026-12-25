@@ -56,6 +56,9 @@ main_loop(SDL_Renderer *renderer, Game *game)
 					break;
 				}
 				break;
+			case SDL_MOUSEWHEEL:
+				handle_game_mouse_wheel(game, ev.wheel.y);
+				break;
 			case SDL_WINDOWEVENT:
 				switch (ev.window.event) {
 				case SDL_WINDOWEVENT_RESIZED: {

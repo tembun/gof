@@ -24,6 +24,10 @@
 #define CELL_AREA_PX CELL_SIZE_PX * CELL_SIZE_PX
 #define CELL_SIZE_INITIAL 100
 
+#define ZOOM_FACTOR 0.1
+#define ZOOM_IN_MULT (1.0f + ZOOM_FACTOR)
+#define ZOOM_OUT_MULT (1.0f - ZOOM_FACTOR)
+
 DA_STRUCT(Humans, Human);
 
 typedef struct {
@@ -62,6 +66,7 @@ void init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h);
 void game_tick(Game *game, Uint32 dt);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
 void handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y);
+void handle_game_mouse_wheel(Game *game, Sint32 diff_y);
 void update_game(Game *game, Uint32 dt);
 void render_game(Game *game, SDL_Renderer *renderer);
 void free_game(Game *game);

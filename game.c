@@ -469,6 +469,36 @@ handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y)
 }
 
 void
+update_game_cell_size(Game *game, int cell_size)
+{
+	game->cell_size = cell_size;
+	compute_game_cells(game);
+}
+void
+zoom_game_in(Game *game)
+{
+	update_game_cell_size(game, (int)ceilf(game->cell_size * ZOOM_IN_MULT));
+}
+void
+zoom_game_out(Game *game)
+{
+	update_game_cell_size(game, (int)ceilf(game->cell_size * ZOOM_OUT_MULT));
+}
+void
+zoom_game(Game *game, Sint32 diff_y)
+{
+	if (diff_y > 0)
+		zoom_game_out(game);
+	else
+		zoom_game_in(game);
+}
+void
+handle_game_mouse_wheel(Game *game, Sint32 diff_y)
+{
+	zoom_game(game, diff_y);
+}
+
+void
 update_game(Game *game, Uint32 dt)
 {
 	if (!game->is_paused)
