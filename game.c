@@ -172,6 +172,11 @@ px2world(Game *game, int px)
 {
 	return (ceilf((float)px / CELL_SIZE_PX) * game->cell_size);
 }
+int
+world2px(Game *game, int world)
+{
+	return (world / game->cell_size) * CELL_SIZE_PX;
+}
 Point *
 screen2world(Game *game, Point *screen_pos, Point *world_pos)
 {
@@ -626,11 +631,39 @@ update_game(Game *game, Uint32 dt)
 }
 
 void
+fill_game_world(Game *game)
+{
+	int x = -game->cam.x;
+	int y = -game->cam.y;
+	int w = game->size.w;
+	int h = game->size.h;
+	if (x < 0)
+		w += x;
+	if (y < 0)
+		h += y;
+	if (w <= 0 || h <= 0)
+		return;
+	SDL_Rect rect = {
+		.x = MAX(0, world2px(game, x)),
+		.y = MAX(0, world2px(game, y)),
+		.w = world2px(game, w),
+		.h = world2px(game, h),
+	};
+	sdl_set_draw_color(game->renderer, GAME_BG);
+	scc(SDL_RenderFillRect(game->renderer, &rect));
+}
+void
+render_game_world(Game *game)
+{
+	fill_game_world(game);
+	render_game_cells(game);
+}
+void
 render_game(Game *game, SDL_Renderer *renderer)
 {
-	sdl_set_draw_color(renderer, GAME_BG);
+	sdl_set_draw_color(renderer, LOCKED_BG);
 	scc(SDL_RenderClear(renderer));
-	render_game_cells(game);
+	render_game_world(game);
 	if (game->is_stats)
 		render_game_stats(game, renderer);
 }

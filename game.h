@@ -6,6 +6,7 @@
 #include "human.h"
 #include "utils.h"
 
+#define LOCKED_BG 0xCCCCCCFF
 #define GAME_BG 0xC1E6B0FF
 #define GAME_STATS_FG 0xFF00FFFF
 #define HUMAN_BG 0x000000

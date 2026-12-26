@@ -6,7 +6,9 @@
 
 #include "sdl.h"
 
+#define ABS(a) ((a) > 0 ? (a) : -(a))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 #define _DA_CAP_COEFF 2
 #define _DA_CAP_INIT 256
