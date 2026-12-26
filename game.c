@@ -291,10 +291,22 @@ get_set_game_cell(Game *game, Grid_pos *grid_pos)
 	return (cell);
 }
 void
+free_game_cells(Game *game)
+{
+	size_t i;
+	DA_FOREACH(game->cells, i) {
+		Cell *cell = DA_ITEM(game->cells, i);
+		DA_FREE(cell->humans);
+		DA_FREE(cell->seeds);
+		free(cell);
+	}
+	DA_COUNT(game->cells) = 0;
+}
+void
 compute_game_cells(Game *game)
 {
 	size_t i;
-	DA_FREE_ITEMS(game->cells, i);
+	free_game_cells(game);
 	DA_FOREACH(game->humans, i) {
 		Human *human = DA_ITEM(game->humans, i);
 		if (is_world_pos_visible(game, &human->pos)) {
@@ -646,4 +658,6 @@ free_game(Game *game)
 {
 	free_game_humans(game);
 	free_game_seeds(game);
+	free_game_cells(game);
+	DA_FREE(game->cells);
 }
