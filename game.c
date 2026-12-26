@@ -215,8 +215,16 @@ idx2game_grid_pos(Game *game, int idx, Grid_pos *grid_pos)
 Point *
 pos2screen(Game *game, Point *pos, Point *screen_pos)
 {
-	screen_pos->x = floorf((float)(pos->x - game->cam.x) / game->cell_size) * CELL_SIZE_PX;
-	screen_pos->y = floorf((float)(pos->y - game->cam.y) / game->cell_size) * CELL_SIZE_PX;
+	screen_pos->x = (
+		(int)floorf((float)pos->x / game->cell_size) -
+		(int)floorf((float)game->cam.x / game->cell_size)
+	    ) * CELL_SIZE_PX;
+
+	screen_pos->y = (
+		(int)floorf((float)pos->y / game->cell_size) -
+		(int)floorf((float)game->cam.y / game->cell_size)
+	    ) * CELL_SIZE_PX;
+
 	return (screen_pos);
 }
 Grid_pos *
