@@ -160,6 +160,11 @@ is_world_pos_free(Game *game, Point *pos)
 			return (false);
 		}
 	}
+	DA_FOREACH(game->seeds, i) {
+		if (are_same_poss(&DA_ITEM(game->seeds, i)->pos, pos)) {
+			return (false);
+		}
+	}
 	return (true);
 }
 int
@@ -236,11 +241,26 @@ pos2cell_idx(Game *game, Point *pos)
 void
 init_game_humans(Game *game)
 {
-	game->humans = DA_INITIALIZER(Humans);
 	for (int i = 0; i < HUMANS_COUNT_INITIAL; i++) {
 		Point pos;
 		Human *human = create_human(get_random_free_world_pos(game, &pos));
 		DA_PUSH(game->humans, human);
+	}
+}
+
+Seed *
+create_random_seed(Game *game)
+{
+	Point pos;
+	Seed_type type = get_random_seed_type();
+	return (create_seed(type, get_random_free_world_pos(game, &pos)));
+}
+void
+init_game_seeds(Game *game)
+{
+	for (int i = 0; i < SEEDS_COUNT_INITIAL; i++) {
+		Seed *seed = create_random_seed(game);
+		DA_PUSH(game->seeds, seed);
 	}
 }
 
@@ -284,6 +304,15 @@ compute_game_cells(Game *game)
 			DA_PUSH(cell->humans, human);
 		}
 	}
+	DA_FOREACH(game->seeds, i) {
+		Seed *seed = DA_ITEM(game->seeds, i);
+		if (is_world_pos_visible(game, &seed->pos)) {
+			Grid_pos grid_pos;
+			pos2grid_pos(game, &seed->pos, &grid_pos);
+			Cell *cell = get_set_game_cell(game, &grid_pos);
+			DA_PUSH(cell->seeds, seed);
+		}
+	}
 }
 
 void
@@ -315,7 +344,6 @@ typedef struct {
 	size_t idx;
 	float remainder;
 } Color_distribution_remainder_item;
-DA_STRUCT(Color_distribution_remainders, Color_distribution_remainder_item);
 int
 compare_color_distribution_remainders(const void *a, const void *b)
 {
@@ -328,42 +356,76 @@ compare_color_distribution_remainders(const void *a, const void *b)
 	return (0);
 }
 
+void
+add_color_distribution_item(Color_distribution *distribution,
+    Color_distribution_remainder_item *remainders, size_t *remainders_count,
+    Uint32 color, float percent,int *distributed)
+{
+	Color_distribution_item *item = scalloc(1, sizeof(Color_distribution_item));
+	float exact = CELL_AREA_PX * percent / 100;
+	int count = floorf(exact);
+	item->count = count;
+	item->color = color;
+	DA_PUSH(*distribution, item);
+	*distributed += count;
+	Color_distribution_remainder_item remainder_item = {
+		DA_COUNT(*distribution) - 1,
+		exact - count,
+	};
+	remainders[(*remainders_count)++] = remainder_item;
+}
 Color_distribution *
 get_game_cell_color_distribution(Cell *cell, Color_distribution *distribution)
 {
 	*distribution = DA_INITIALIZER(Color_distribution);
 	size_t humans_count = DA_COUNT(cell->humans);
-	size_t total_count = humans_count;
-	Color_distribution_remainders remainders = DA_INITIALIZER(Color_distribution_remainders);
+	size_t seeds_count = DA_COUNT(cell->seeds);
+	size_t total_count = seeds_count + humans_count;
+	Color_distribution_remainder_item remainders[SEED_TYPES_COUNT + 1];
+	size_t remainders_count = 0;
 	int distributed = 0;
+
 	if (humans_count > 0) {
-		float humans_percent = ((float)humans_count / total_count) * 100;
-		Uint8 alpha = get_game_cell_color_alpha(humans_count, HUMANS_SATURATION_COUNT);
+		Uint8 alpha = get_game_cell_color_alpha(
+			humans_count, HUMANS_SATURATION_COUNT
+		    );
+
 		Uint32 color = join_hex_and_alpha(HUMAN_BG, alpha);
-		Color_distribution_item *item = scalloc(1, sizeof(Color_distribution_item));
-		float exact = CELL_AREA_PX * humans_percent / 100;
-		int count = floorf(exact);
-		item->count = count;
-		item->color = color;
-		DA_PUSH(*distribution, item);
-		distributed += count;
-		Color_distribution_remainder_item remainder_item = {
-			DA_COUNT(*distribution) - 1,
-			exact - count,
-		};
-		DA_PUSH(remainders, &remainder_item);
+
+		float percent = (float)humans_count / total_count * 100;
+
+		add_color_distribution_item(
+			distribution, remainders, &remainders_count, color, percent, &distributed
+		    );
 	}
 
-	qsort(DA_ITEMS(remainders), DA_COUNT(remainders),
-	    sizeof(Color_distribution_remainder_item),
+	for (int type = 0; type < SEED_TYPES_COUNT; type++) {
+		size_t count = 0;
+		for (size_t i = 0; i < seeds_count; i++) {
+			Seed *seed = DA_ITEM(cell->seeds, i);
+			if (seed->type == (Seed_type)type)
+				count++;
+		}
+		if (count == 0)
+			continue;
+		Uint8 alpha = get_game_cell_color_alpha(
+			seeds_count, SEEDS_SATURATION_COUNT
+		    );
+		Uint32 color = join_hex_and_alpha(seed_configs[type].color, alpha);
+		float percent = (float)count / total_count * 100;
+		add_color_distribution_item(
+			distribution, remainders, &remainders_count, color, percent, &distributed
+		    );
+	}
+
+	qsort(remainders, remainders_count, sizeof(remainders[0]),
 	    compare_color_distribution_remainders);
 	int remaining = CELL_AREA_PX - distributed;
 	for (int i = 0; i < remaining; i++) {
-		size_t idx = DA_ITEM(remainders, i)->idx;
+		size_t idx = remainders[i].idx;
 		DA_ITEM(*distribution, idx)->count++;
 	}
-	DA_FREE(remainders);
-	return (distribution);
+	return distribution;
 }
 void
 fill_game_cell(Game *game, Cell *cell, Color_distribution *distribution)
@@ -435,6 +497,9 @@ init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
 	game->is_stats = false;
 #endif /* DEBUG */
 	init_game_cam(game);
+	game->seeds = DA_INITIALIZER(Seeds);
+	game->humans = DA_INITIALIZER(Humans);
+	init_game_seeds(game);
 	init_game_humans(game);
 	init_game_cells(game);
 	compute_game_cells(game);
@@ -568,7 +633,17 @@ free_game_humans(Game *game)
 	DA_FREE(game->humans);
 }
 void
+free_game_seeds(Game *game)
+{
+	size_t i;
+	DA_FOREACH(game->seeds, i) {
+		free_seed(DA_ITEM(game->seeds, i));
+	}
+	DA_FREE(game->seeds);
+}
+void
 free_game(Game *game)
 {
 	free_game_humans(game);
+	free_game_seeds(game);
 }

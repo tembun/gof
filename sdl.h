@@ -1,5 +1,6 @@
 #ifndef SDL_H_
 #define SDL_H_
+#include "SDL2/SDL.h"
 
 typedef enum {
 	TEXT_POS_TOPLEFT,

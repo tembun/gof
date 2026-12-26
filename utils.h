@@ -92,6 +92,17 @@ typedef struct {
 	int rows;
 } Grid_size;
 
+typedef union {
+	void *p;
+	int integer;
+} Chance_func_data;
+typedef void (*Chance_func)(void *result, Chance_func_data data);
+typedef struct {
+	double prob;
+	Chance_func func;
+	Chance_func_data data;
+} Chance_entry;
+
 void *smalloc(size_t size);
 void *srealloc(void *p, size_t size);
 void *scalloc(size_t n, size_t size);
@@ -104,4 +115,5 @@ bool are_same_poss(Point *pos1, Point *pos2);
 bool are_same_grid_poss(Grid_pos *grid_pos1, Grid_pos *grid_pos2);
 Grid_pos *idx2grid_pos(int idx, int cols, Grid_pos *grid_pos);
 int grid_pos2idx(Grid_pos *grid_pos, int cols);
+void chance(const Chance_entry *entries, size_t count, void *result);
 #endif /* UTILS_H_ */

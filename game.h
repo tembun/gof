@@ -2,6 +2,7 @@
 #define GAME_H_
 #include <SDL2/SDL.h>
 
+#include "seed.h"
 #include "human.h"
 #include "utils.h"
 
@@ -16,8 +17,10 @@
 #define UPS_DEFAULT time_convert(1, TIME_D, TIME_M)
 #define UPS_STEP_SMALL UPS_DEFAULT
 #define UPS_STEP_BIG (UPS_STEP_SMALL) * 100
-/* TODO: make initial humans count customizable (via text input). */
-#define HUMANS_COUNT_INITIAL 1000
+/* TODO: make initial seeds and humans count customizable (via text input). */
+#define SEEDS_COUNT_INITIAL 750
+#define HUMANS_COUNT_INITIAL 150
+#define SEEDS_SATURATION_COUNT 50
 #define HUMANS_SATURATION_COUNT 4
 
 #define CELL_SIZE_PX 5
@@ -30,9 +33,12 @@
 
 DA_STRUCT(Humans, Human);
 
+DA_STRUCT(Seeds, Seed);
+
 typedef struct {
 	Grid_pos grid_pos;
 	Humans humans;
+	Seeds seeds;
 } Cell;
 DA_STRUCT(Cells, Cell);
 
@@ -52,6 +58,7 @@ typedef struct {
 	int tps;		/* Tick per second */
 	bool is_stats;		/* Are stats visible on the screen */
 	Humans humans;		/* All humans in the world */
+	Seeds seeds;		/* All seeds in the world */
 } Game;
 
 int tick2unit(int tick);

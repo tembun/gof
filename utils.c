@@ -117,3 +117,36 @@ grid_pos2idx(Grid_pos *grid_pos, int cols)
 {
 	return (grid_pos->row * cols + grid_pos->col);
 }
+
+void
+chance(const Chance_entry *entries, size_t count, void *result)
+{
+	double prob_sum = 0.0;
+	for (size_t i = 0; i < count; i++) {
+		double prob = entries[i].prob;
+		if (!isfinite(prob) || prob < 0.0) {
+			fprintf(stderr, "Incorrect probability value: %f\n", prob);
+			abort();
+		}
+		prob_sum += prob;
+	}
+
+	if (!isfinite(prob_sum) || prob_sum <= 0.0) {
+		fprintf(stderr, "Incorrect probability sum: %f\n", prob_sum);
+		abort();
+	}
+
+	double random = (double)rand() / ((double)RAND_MAX + 1.0);
+	double prob_total = 0.0;
+	for (size_t i = 0; i < count; i++) {
+		double prob_current = entries[i].prob / prob_sum;
+		prob_total += prob_current;
+
+		if (random < prob_total) {
+			entries[i].func(result, entries[i].data);
+			return;
+		}
+	}
+	fprintf(stderr, "Incorrect probability sum: %f\n", prob_sum);
+	abort();
+}
