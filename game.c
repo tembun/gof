@@ -239,7 +239,6 @@ init_game_humans(Game *game)
 	game->humans = DA_INITIALIZER(Humans);
 	for (int i = 0; i < HUMANS_COUNT_INITIAL; i++) {
 		Point *pos = scalloc(1, sizeof(Point));
-		get_random_free_world_pos(game, pos);
 		Human *human = create_human(get_random_free_world_pos(game, pos));
 		DA_PUSH(game->humans, human);
 	}
