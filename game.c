@@ -711,13 +711,13 @@ render_game_world(Game *game)
 	render_game_cells(game);
 }
 void
-render_game(Game *game, SDL_Renderer *renderer)
+render_game(Game *game)
 {
-	sdl_set_draw_color(renderer, LOCKED_BG);
-	scc(SDL_RenderClear(renderer));
+	sdl_set_draw_color(game->renderer, LOCKED_BG);
+	scc(SDL_RenderClear(game->renderer));
 	render_game_world(game);
 	if (game->is_stats)
-		render_game_stats(game, renderer);
+		render_game_stats(game, game->renderer);
 }
 
 void

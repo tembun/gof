@@ -72,7 +72,7 @@ main_loop(SDL_Renderer *renderer, Game *game)
 			}
 		}
 		update_game(game, dt);
-		render_game(game, renderer);
+		render_game(game);
 		SDL_RenderPresent(renderer);
 	}
 }

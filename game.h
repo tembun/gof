@@ -80,6 +80,6 @@ void handle_game_mouse_button_down(Game *game, Sint32 x, Sint32 y);
 void handle_game_mouse_move_button_left(Game *game, Sint32 x, Sint32 y);
 void handle_game_mouse_move(Game *game, Sint32 x, Sint32 y);
 void update_game(Game *game, Uint32 dt);
-void render_game(Game *game, SDL_Renderer *renderer);
+void render_game(Game *game);
 void free_game(Game *game);
 #endif /* GAME_H_ */
