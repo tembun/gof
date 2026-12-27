@@ -108,6 +108,7 @@ typedef struct {
 void *smalloc(size_t size);
 void *srealloc(void *p, size_t size);
 void *scalloc(size_t n, size_t size);
+Point *get_centered_rect_origin(Point *parent_pos, Size *parent_size, Size *child_size, Point *origin);
 int64_t time_convert(int64_t amount, Time_unit from, Time_unit to);
 bool time2str(const Time *time, char *str, size_t str_sz);
 bool time2calendar_str(const Time *time, char *str, size_t str_sz);

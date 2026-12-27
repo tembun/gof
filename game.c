@@ -277,11 +277,6 @@ init_game_seeds(Game *game)
 	}
 }
 
-void
-init_game_cells(Game *game)
-{
-	game->cells = DA_INITIALIZER(Cells);
-}
 Cell *
 create_game_cell(Grid_pos *grid_pos)
 {
@@ -338,25 +333,6 @@ compute_game_cells(Game *game)
 			DA_PUSH(cell->seeds, seed);
 		}
 	}
-}
-
-void
-init_game_cam(Game *game)
-{
-	game->cam = (Point){0, 0};
-}
-
-void
-set_game_win_size(Game *game, int win_w, int win_h)
-{
-	game->win_size = (Size){win_w, win_h};
-	game->grid_size = (Grid_size){win_h / CELL_SIZE_PX, win_w / CELL_SIZE_PX};
-}
-void
-update_game_win_size(Game *game, int win_w, int win_h)
-{
-	set_game_win_size(game, win_w, win_h);
-	compute_game_cells(game);
 }
 
 Uint8
@@ -498,43 +474,11 @@ render_game_cells(Game *game)
 	}
 }
 
-void
-set_game_mouse_pos(Game *game, Sint32 x, Sint32 y)
-{
-	game->mouse_pos = (Point){x, y};
-}
-
-void
-init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
-{
-	game->renderer = renderer;
-	set_game_win_size(game, win_w, win_h);
-	game->size = (Size){GAME_W, GAME_H};
-	game->cell_size = CELL_SIZE_INITIAL;
-	game->is_paused = false;
-	game->tick_total = 0;
-	game->tick = 0;
-	game_set_ups(game, UPS_DEFAULT);
-	set_game_mouse_pos(game, 0, 0);
-#ifndef NDEBUG
-	game->is_stats = true;
-#else
-	game->is_stats = false;
-#endif /* DEBUG */
-	init_game_cam(game);
-	game->seeds = DA_INITIALIZER(Seeds);
-	game->humans = DA_INITIALIZER(Humans);
-	init_game_seeds(game);
-	init_game_humans(game);
-	init_game_cells(game);
-	compute_game_cells(game);
-}
-
+static bool cam_touched = false;
 void
 set_game_cam(Game *game, int x, int y)
 {
-	game->cam.x = x;
-	game->cam.y = y;
+	game->cam = (Point){x, y};
 	compute_game_cells(game);
 }
 void
@@ -547,12 +491,35 @@ align_cam(Game *game)
 {
 	set_game_cam(game, 0, 0);
 }
+void
+center_cam(Game *game)
+{
+	Point cam_pos;
+	Point parent_pos = {0, 0};
+	Size child_size = {
+		.w = px2world(game, game->win_size.w),
+		.h = px2world(game, game->win_size.h),
+	};
+	get_centered_rect_origin(&parent_pos, &game->size, &child_size, &cam_pos);
+	set_game_cam(game, cam_pos.x, cam_pos.y);
+}
+void
+init_game_cam(Game *game)
+{
+	center_cam(game);
+}
 
 void
 handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y)
 {
-	set_game_cam(game, game->cam.x + diff_x * game->cell_size / CELL_SIZE_PX,
-	    game->cam.y + diff_y * game->cell_size / CELL_SIZE_PX);
+	update_game_cam(game, diff_x * game->cell_size / CELL_SIZE_PX,
+	    diff_y * game->cell_size / CELL_SIZE_PX);
+	cam_touched = true;
+}
+void
+set_game_mouse_pos(Game *game, Sint32 x, Sint32 y)
+{
+	game->mouse_pos = (Point){x, y};
 }
 
 void
@@ -574,6 +541,20 @@ handle_game_mouse_move(Game *game, Sint32 x, Sint32 y)
 }
 
 void
+set_game_win_size(Game *game, int win_w, int win_h)
+{
+	game->win_size = (Size){win_w, win_h};
+	game->grid_size = (Grid_size){win_h / CELL_SIZE_PX, win_w / CELL_SIZE_PX};
+	if (!cam_touched)
+		center_cam(game);
+}
+void
+update_game_win_size(Game *game, int win_w, int win_h)
+{
+	set_game_win_size(game, win_w, win_h);
+	compute_game_cells(game);
+}
+void
 update_game_cell_size(Game *game, int cell_size)
 {
 	Point world_pos_before_zoom;
@@ -583,6 +564,7 @@ update_game_cell_size(Game *game, int cell_size)
 	screen2world(game, &game->mouse_pos, &world_pos_after_zoom);
 	update_game_cam(game, world_pos_before_zoom.x - world_pos_after_zoom.x,
 	    world_pos_before_zoom.y - world_pos_after_zoom.y);
+	cam_touched = true;
 	compute_game_cells(game);
 }
 void
@@ -622,6 +604,9 @@ handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 	case SDLK_f:
 		align_cam(game);
 		break;
+	case SDLK_c:
+		center_cam(game);
+		break;
 	case SDLK_UP:
 		if (mod == KMOD_LSHIFT)
 			game_inc_ups_big(game);
@@ -637,6 +622,32 @@ handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 	default:
 		break;
 	}
+}
+
+void
+init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
+{
+	game->renderer = renderer;
+	game->seeds = DA_INITIALIZER(Seeds);
+	game->humans = DA_INITIALIZER(Humans);
+	game->cells = DA_INITIALIZER(Cells);
+	set_game_win_size(game, win_w, win_h);
+	game->size = (Size){GAME_W, GAME_H};
+	game->cell_size = CELL_SIZE_INITIAL;
+	game->is_paused = false;
+	game->tick_total = 0;
+	game->tick = 0;
+	game_set_ups(game, UPS_DEFAULT);
+	set_game_mouse_pos(game, 0, 0);
+#ifndef NDEBUG
+	game->is_stats = true;
+#else
+	game->is_stats = false;
+#endif /* DEBUG */
+	init_game_cam(game);
+	init_game_seeds(game);
+	init_game_humans(game);
+	compute_game_cells(game);
 }
 
 void

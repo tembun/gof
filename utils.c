@@ -31,6 +31,14 @@ scalloc(size_t n, size_t size)
 	return (ret);
 }
 
+Point *
+get_centered_rect_origin(Point *parent_pos, Size *parent_size, Size *child_size, Point *origin)
+{
+	origin->x = parent_pos->x + (parent_size->w - child_size->w) / 2;
+	origin->y = parent_pos->y + (parent_size->h - child_size->h) / 2;
+	return (origin);
+}
+
 void
 get_color_components(Uint32 hex, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a)
 {
