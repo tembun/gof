@@ -641,21 +641,23 @@ update_game(Game *game, Uint32 dt)
 void
 fill_game_world(Game *game)
 {
-	int x = -game->cam.x;
-	int y = -game->cam.y;
-	int w = game->size.w;
-	int h = game->size.h;
-	if (x < 0)
-		w += x;
-	if (y < 0)
-		h += y;
-	if (w <= 0 || h <= 0)
+	Point world_tl = {0, 0};
+	Point world_br = {game->size.w, game->size.h};
+	Point screen_tl;
+	Point screen_br;
+	pos2screen(game, &world_tl, &screen_tl);
+	pos2screen(game, &world_br, &screen_br);
+	int left = MAX(0, screen_tl.x);
+	int top = MAX(0, screen_tl.y);
+	int right = MIN(game->win_size.w, screen_br.x);
+	int bottom = MIN(game->win_size.h, screen_br.y);
+	if (left >= right || top >= bottom)
 		return;
 	SDL_Rect rect = {
-		.x = MAX(0, world2px(game, x)),
-		.y = MAX(0, world2px(game, y)),
-		.w = world2px(game, w),
-		.h = world2px(game, h),
+		.x = left,
+		.y = top,
+		.w = right - left,
+		.h = bottom - top,
 	};
 	sdl_set_draw_color(game->renderer, GAME_BG);
 	scc(SDL_RenderFillRect(game->renderer, &rect));
