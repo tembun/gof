@@ -66,7 +66,10 @@ sdl_render_text_xy(SDL_Renderer *renderer, const char str[], Uint32 hex, int x, 
 {
 	SDL_Surface *surface = NULL;
 	SDL_Texture *texture = sdl_get_text_texture(renderer, &surface, str, hex);
-	return (sdl_render_text_texture(renderer, texture, surface, x, y));
+	int result = sdl_render_text_texture(renderer, texture, surface, x, y);
+	SDL_FreeSurface(surface);
+	SDL_DestroyTexture(texture);
+	return (result);
 }
 int
 sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_text_pos pos)
