@@ -1,12 +1,10 @@
 CC =			cc
-CFLAGS_CHECK =		-Wall -Wextra -Wpedantic
 PKGS =			sdl2 SDL2_ttf
-CFLAGS =		`pkg-config --cflags ${PKGS}`
-CFLAGS_RELEASE =	${CFLAGS_CHECK} -O2 -DNDEBUG
-CFLAGS_DBG =
-CFLAGS_DEBUG =		-g ${CFLAGS_DBG}
-CFLAGS_DEV =		${CFLAGS_CHECK} ${CFLAGS_DBG}
-CFLAGS_PREPROC =	-E
+CFLAGS =		-Wall -Wextra -Wpedantic `pkg-config --cflags ${PKGS}`
+CFLAGS_RELEASE =	${CFLAGS} -O2 -DNDEBUG
+CFLAGS_DEBUG =		${CFLAGS} -g
+CFLAGS_DEV =		${CFLAGS}
+CFLAGS_PREPROC =	${CFLAGS} -E
 INCS =			-I/usr/local/include
 LIBS =			-L/usr/local/lib -lm `pkg-config --libs ${PKGS}`
 PREFIX =		/usr/local
@@ -21,16 +19,16 @@ BIN =			gof
 all: dev
 
 dev: ${SRC_ALL}
-	${CC} ${CFLAGS} ${CFLAGS_DEV} -o ${BIN} ${INCS} ${LIBS} ${SRC}
+	${CC} ${CFLAGS_DEV} -o ${BIN} ${INCS} ${LIBS} ${SRC}
 
 debug: ${SRC_ALL}
-	${CC} ${CFLAGS} ${CFLAGS_DEBUG} -o ${BIN} ${INCS} ${LIBS} ${SRC}
+	${CC} ${CFLAGS_DEBUG} -o ${BIN} ${INCS} ${LIBS} ${SRC}
 
 preproc: ${SRC_ALL}
-	${CC} ${CFLAGS} ${CFLAGS_DEV} ${CFLAGS_PREPROC} ${INCS} ${SRC}
+	${CC} ${CFLAGS_PREPROC} ${INCS} ${SRC}
 
 release: ${SRC_ALL}
-	${CC} ${CFLAGS} ${CFLAGS_RELEASE} -o ${BIN} ${INCS} ${LIBS} ${SRC}
+	${CC} ${CFLAGS_RELEASE} -o ${BIN} ${INCS} ${LIBS} ${SRC}
 
 install: release
 	mkdir -p ${PREFIX}/${BINDIR}
