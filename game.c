@@ -531,33 +531,6 @@ init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
 }
 
 void
-handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
-{
-	switch (key) {
-	case SDLK_SPACE:
-		game_toggle_pause(game);
-		break;
-	case SDLK_v:
-		game_toggle_stats(game);
-		break;
-	case SDLK_UP:
-		if (mod == KMOD_LSHIFT)
-			game_inc_ups_big(game);
-		else
-			game_inc_ups_small(game);
-		break;
-	case SDLK_DOWN:
-		if (mod == KMOD_LSHIFT)
-			game_dec_ups_big(game);
-		else
-			game_dec_ups_small(game);
-		break;
-	default:
-		break;
-	}
-}
-
-void
 set_game_cam(Game *game, int x, int y)
 {
 	game->cam.x = x;
@@ -568,6 +541,11 @@ void
 update_game_cam(Game *game, int diff_x, int diff_y)
 {
 	set_game_cam(game, game->cam.x + diff_x, game->cam.y + diff_y);
+}
+void
+align_cam(Game *game)
+{
+	set_game_cam(game, 0, 0);
 }
 
 void
@@ -629,6 +607,36 @@ void
 handle_game_mouse_wheel(Game *game, Sint32 diff_y)
 {
 	zoom_game(game, diff_y);
+}
+
+void
+handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
+{
+	switch (key) {
+	case SDLK_SPACE:
+		game_toggle_pause(game);
+		break;
+	case SDLK_v:
+		game_toggle_stats(game);
+		break;
+	case SDLK_f:
+		align_cam(game);
+		break;
+	case SDLK_UP:
+		if (mod == KMOD_LSHIFT)
+			game_inc_ups_big(game);
+		else
+			game_inc_ups_small(game);
+		break;
+	case SDLK_DOWN:
+		if (mod == KMOD_LSHIFT)
+			game_dec_ups_big(game);
+		else
+			game_dec_ups_small(game);
+		break;
+	default:
+		break;
+	}
 }
 
 void
