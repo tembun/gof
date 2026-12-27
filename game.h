@@ -62,19 +62,9 @@ typedef struct {
 	Seeds seeds;		/* All seeds in the world */
 } Game;
 
-int tick2unit(int tick);
-int unit2tick(int unit);
-bool unit2time(int unit, Time *time);
-bool unit2time_str(int unit, char *str, size_t str_sz);
-bool unit2time_calendar_str(int unit, char *str, size_t str_sz);
-bool tick2time(int tick, Time *time);
-bool tick2time_str(int tick, char *str, size_t str_sz);
-bool tick2time_calendar_str(int tick, char *str, size_t str_sz);
-void update_game_win_size(Game *game, int win_w, int win_h);
 void init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h);
-void game_tick(Game *game, Uint32 dt);
+void update_game_win_size(Game *game, int win_w, int win_h);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
-void handle_game_panning(Game *game, Sint32 diff_x, Sint32 diff_y);
 void handle_game_mouse_wheel(Game *game, Sint32 diff_y);
 void handle_game_mouse_button_down(Game *game, Sint32 x, Sint32 y);
 void handle_game_mouse_move_button_left(Game *game, Sint32 x, Sint32 y);
