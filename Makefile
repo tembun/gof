@@ -12,7 +12,7 @@ BINDIR =		bin
 BIN_MODE =		0755
 STRIP =		strip
 SRC =			gof.c game.c seed.c human.c sdl.c utils.c
-HEADERS =		game.h seed.h human.h sdl.h utils.h
+HEADERS =		game.h seed.h human.h sdl.h utils.h config.h
 SRC_ALL =		${SRC} ${HEADERS}
 BIN =			gof
 
