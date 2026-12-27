@@ -170,7 +170,7 @@ is_world_pos_free(Game *game, Point *pos)
 int
 px2world(Game *game, int px)
 {
-	return (ceilf((float)px / CELL_SIZE_PX) * game->cell_size);
+	return (floorf((float)px / CELL_SIZE_PX) * game->cell_size);
 }
 int
 world2px(Game *game, int world)
@@ -228,13 +228,36 @@ pos2screen(Game *game, Point *pos, Point *screen_pos)
 	return (screen_pos);
 }
 Grid_pos *
+_screen2grid_pos(Point *screen_pos, Grid_pos *grid_pos)
+{
+	grid_pos->row = floorf(screen_pos->y / CELL_SIZE_PX);
+	grid_pos->col = floorf(screen_pos->x / CELL_SIZE_PX);
+	return (grid_pos);
+}
+Grid_pos *
+screen2grid_pos(Game *game, Point *screen_pos, Grid_pos *grid_pos)
+{
+	Point max_world_pos;
+	Point world_bl = {
+		.x = game->size.w,
+		.y = game->size.h,
+	};
+	pos2screen(game, &world_bl, &max_world_pos);
+	Grid_pos max_grid_pos;
+	_screen2grid_pos(&max_world_pos, &max_grid_pos);
+	max_grid_pos.row = MAX(max_grid_pos.row - 1, 0);
+	max_grid_pos.col = MAX(max_grid_pos.col - 1, 0);
+	_screen2grid_pos(screen_pos, grid_pos);
+	grid_pos->row = MIN(grid_pos->row, max_grid_pos.row);
+	grid_pos->col = MIN(grid_pos->col, max_grid_pos.col);
+	return (grid_pos);
+}
+Grid_pos *
 pos2grid_pos(Game *game, Point *pos, Grid_pos *grid_pos)
 {
 	Point screen_pos;
 	pos2screen(game, pos, &screen_pos);
-	grid_pos->row = floorf((float)screen_pos.y / CELL_SIZE_PX);
-	grid_pos->col = floorf((float)screen_pos.x / CELL_SIZE_PX);
-	return (grid_pos);
+	return (screen2grid_pos(game, &screen_pos, grid_pos));
 }
 Point *
 grid_pos2screen(Grid_pos *grid_pos, Point *pos)

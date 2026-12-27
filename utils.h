@@ -119,4 +119,5 @@ bool are_same_grid_poss(Grid_pos *grid_pos1, Grid_pos *grid_pos2);
 Grid_pos *idx2grid_pos(int idx, int cols, Grid_pos *grid_pos);
 int grid_pos2idx(Grid_pos *grid_pos, int cols);
 void chance(const Chance_entry *entries, size_t count, void *result);
+int round_down_to(int num, int to);
 #endif /* UTILS_H_ */

@@ -158,3 +158,9 @@ chance(const Chance_entry *entries, size_t count, void *result)
 	fprintf(stderr, "Incorrect probability sum: %f\n", prob_sum);
 	abort();
 }
+
+int
+round_down_to(int num, int to)
+{
+	return (num - (num % to));
+}
