@@ -16,8 +16,8 @@
 #define UPS_DAYWISE_STEP_BIG (UPS_DAYWISE_STEP_SMALL) * 2
 
 /* TODO: make initial seeds and humans count customizable (via text input). */
-#define SEEDS_COUNT_INITIAL 750
-#define HUMANS_COUNT_INITIAL 150
+#define SEEDS_COUNT_INITIAL 50
+#define HUMANS_COUNT_INITIAL 100
 #define SEEDS_SATURATION_COUNT 50
 #define HUMANS_SATURATION_COUNT 4
 
