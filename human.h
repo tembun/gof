@@ -30,7 +30,7 @@ typedef enum {
 } Human_sleep_at_special;
 
 typedef struct {
-	float angle; /* Angle we're moving in */
+	float angle;		/* Angle we're moving in */
 } Human_wander_data;
 
 typedef union {
