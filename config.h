@@ -7,7 +7,7 @@
 /* TODO: make width and height customizable (via text input). */
 #define GAME_W 30000		/* In meters */
 #define GAME_H 30000		/* In meters */
-#define TICK_UNIT 30			/* Amount of minutes in one tick */
+#define TICK_UNIT 30		/* Amount of minutes in one tick */
 #define UPS_DEFAULT time_convert(1, TIME_D, TIME_M)
 #define UPS_STEP_SMALL UPS_DEFAULT
 #define UPS_STEP_BIG (UPS_STEP_SMALL) * 100
