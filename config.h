@@ -11,6 +11,9 @@
 #define UPS_DEFAULT time_convert(1, TIME_D, TIME_M)
 #define UPS_STEP_SMALL UPS_DEFAULT
 #define UPS_STEP_BIG (UPS_STEP_SMALL) * 100
+#define UPS_DAYWISE_THRESHOLD time_convert(1, TIME_D, TIME_M)
+#define UPS_DAYWISE_STEP_SMALL tick2unit(1)
+#define UPS_DAYWISE_STEP_BIG (UPS_DAYWISE_STEP_SMALL) * 2
 
 /* TODO: make initial seeds and humans count customizable (via text input). */
 #define SEEDS_COUNT_INITIAL 750

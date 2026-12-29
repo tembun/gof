@@ -55,8 +55,13 @@ static void
 set_ups(Game *game, int ups)
 {
 	int new_ups = ups;
-	if (new_ups <= 0)
-		new_ups = UPS_STEP_SMALL;
+	if (new_ups <= 0) {
+		if (game->ups < UPS_DAYWISE_THRESHOLD)
+			new_ups = UPS_DAYWISE_STEP_SMALL;
+		else
+			new_ups = UPS_STEP_SMALL;
+	} else if (game->ups < UPS_DAYWISE_THRESHOLD && new_ups > UPS_DAYWISE_THRESHOLD)
+		new_ups = UPS_DAYWISE_THRESHOLD;
 	game->ups = new_ups;
 	game->tps = unit2tick(game->ups);
 }
@@ -68,22 +73,26 @@ inc_ups(Game *game, int inc)
 static void
 inc_ups_small(Game *game)
 {
-	inc_ups(game, UPS_STEP_SMALL);
+	inc_ups(game, game->ups < UPS_DAYWISE_THRESHOLD ?
+	    UPS_DAYWISE_STEP_SMALL : UPS_STEP_SMALL);
 }
 static void
 dec_ups_small(Game *game)
 {
-	inc_ups(game, -UPS_STEP_SMALL);
+	inc_ups(game, -(game->ups <= UPS_DAYWISE_THRESHOLD ?
+		UPS_DAYWISE_STEP_SMALL : UPS_STEP_SMALL));
 }
 static void
 inc_ups_big(Game *game)
 {
-	inc_ups(game, UPS_STEP_BIG);
+	inc_ups(game, game->ups < UPS_DAYWISE_THRESHOLD ?
+	    UPS_DAYWISE_STEP_BIG : UPS_STEP_BIG);
 }
 static void
 dec_ups_big(Game *game)
 {
-	inc_ups(game, -UPS_STEP_BIG);
+	inc_ups(game, -(game->ups <= UPS_DAYWISE_THRESHOLD ?
+		UPS_DAYWISE_STEP_BIG : UPS_STEP_BIG));
 }
 
 bool
