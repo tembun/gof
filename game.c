@@ -21,28 +21,39 @@ toggle_stats(Game *game)
 	return (game->is_stats = !game->is_stats);
 }
 static void
-render_stats(Game *game, SDL_Renderer *renderer)
+render_stats(Game *game)
 {
 	const size_t str_sz = 128;
+	Rect text_rect;
 
 	char tick_str[str_sz];
 	tick2time_calendar_str(game->tick, tick_str, str_sz);
-	sdl_render_text_pos(renderer, tick_str, GAME_STATS_FG, TEXT_POS_TOPLEFT);
+	bool tick_str_rendered = sdl_render_text_pos(game->renderer, tick_str,
+	    GAME_STATS_FG, TEXT_POS_TOPLEFT, &text_rect);
+	if (tick_str_rendered) {
+		char biota_str[str_sz];
+		snprintf(biota_str, str_sz, "Humans: %zu, seeds: %zu",
+		    DA_COUNT(game->humans), DA_COUNT(game->seeds));
+#define STATS_GAP 10
+		int x = text_rect.pos.x;
+		int y = text_rect.pos.y + text_rect.size.h + STATS_GAP;
+		sdl_render_text_xy(game->renderer, biota_str, GAME_STATS_FG, x, y);
+	}
 
 	char ups_time_str[str_sz];
 	unit2time_str(game->ups, ups_time_str, str_sz);
 	char ups_str[str_sz];
 	snprintf(ups_str, str_sz, "Per second: %s", ups_time_str);
-	sdl_render_text_pos(renderer, ups_str, GAME_STATS_FG, TEXT_POS_TOPRIGHT);
+	sdl_render_text_pos(game->renderer, ups_str, GAME_STATS_FG, TEXT_POS_TOPRIGHT, NULL);
 
 	char cell_size_str[str_sz];
 	snprintf(cell_size_str, str_sz, "World: %dx%d, 1 cell = %d m", game->size.w,
 	    game->size.h, game->cell_size);
-	sdl_render_text_pos(renderer, cell_size_str, GAME_STATS_FG, TEXT_POS_BOTTOMRIGHT);
+	sdl_render_text_pos(game->renderer, cell_size_str, GAME_STATS_FG, TEXT_POS_BOTTOMRIGHT, NULL);
 
 	char cam_str[str_sz];
 	snprintf(cam_str, str_sz, "Offset: (%d, %d)", game->cam.x, game->cam.y);
-	sdl_render_text_pos(renderer, cam_str, GAME_STATS_FG, TEXT_POS_BOTTOMLEFT);
+	sdl_render_text_pos(game->renderer, cam_str, GAME_STATS_FG, TEXT_POS_BOTTOMLEFT, NULL);
 }
 
 static bool
@@ -673,7 +684,7 @@ render_game(Game *game)
 	scc(SDL_RenderClear(game->renderer));
 	render_world(game);
 	if (game->is_stats)
-		render_stats(game, game->renderer);
+		render_stats(game);
 }
 
 static void

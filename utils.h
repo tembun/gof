@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "sdl.h"
+#include "types.h"
 
 #define ABS(a) ((a) > 0 ? (a) : -(a))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -80,24 +80,6 @@ typedef enum {
 	TIME_Y,
 	TIME_UNIT_COUNT,
 } Time_unit;
-
-typedef struct {
-	int x;
-	int y;
-} Point;
-typedef struct {
-	int w;
-	int h;
-} Size;
-
-typedef struct {
-	int row;
-	int col;
-} Grid_pos;
-typedef struct {
-	int cols;
-	int rows;
-} Grid_size;
 
 typedef union {
 	void *p;

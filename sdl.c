@@ -2,6 +2,7 @@
 #include <SDL2/SDL_ttf.h>
 
 #include <err.h>
+#include <stdbool.h>
 
 #include "sdl.h"
 #include "utils.h"
@@ -61,7 +62,7 @@ sdl_render_text_texture(SDL_Renderer *renderer, SDL_Texture *texture,
 	SDL_Rect dst = {x, y, surface->w, surface->h};
 	return (scc(SDL_RenderCopy(renderer, texture, NULL, &dst)));
 }
-int
+bool
 sdl_render_text_xy(SDL_Renderer *renderer, const char str[], Uint32 hex, int x, int y)
 {
 	SDL_Surface *surface = NULL;
@@ -69,10 +70,10 @@ sdl_render_text_xy(SDL_Renderer *renderer, const char str[], Uint32 hex, int x, 
 	int result = sdl_render_text_texture(renderer, texture, surface, x, y);
 	SDL_FreeSurface(surface);
 	SDL_DestroyTexture(texture);
-	return (result);
+	return (result >= 0);
 }
-int
-sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_text_pos pos)
+bool
+sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_text_pos pos, Rect *text_rect)
 {
 	int x, y, w, h;
 	const int padding = 10;
@@ -100,9 +101,15 @@ sdl_render_text_pos(SDL_Renderer *renderer, const char str[], Uint32 hex, SDL_te
 		break;
 	}
 	int result = sdl_render_text_texture(renderer, texture, surface, x, y);
+	if (result >= 0 && text_rect != NULL) {
+		text_rect->pos.x = x;
+		text_rect->pos.y = y;
+		text_rect->size.w = surface->w;
+		text_rect->size.h = surface->h;
+	}
 	SDL_FreeSurface(surface);
 	SDL_DestroyTexture(texture);
-	return (result);
+	return (result >= 0);
 }
 
 void
