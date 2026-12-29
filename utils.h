@@ -3,12 +3,15 @@
 #include <SDL2/SDL.h>
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "sdl.h"
 
 #define ABS(a) ((a) > 0 ? (a) : -(a))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+#define UINT32_RANGE ((double)UINT32_MAX + 1.0)
 
 #define _DA_CAP_COEFF 2
 #define _DA_CAP_INIT 256
@@ -65,6 +68,8 @@ typedef struct {
 	int hours;
 	int mins;
 } Time;
+extern Time hour;
+extern Time day;
 
 typedef enum {
 	TIME_MS,
@@ -105,6 +110,9 @@ typedef struct {
 	Chance_func_data data;
 } Chance_entry;
 
+#define ANGLE_DEG_MIN 0.0f
+#define ANGLE_DEG_MAX 360.0f
+
 void *smalloc(size_t size);
 void *srealloc(void *p, size_t size);
 void *scalloc(size_t n, size_t size);
@@ -118,6 +126,15 @@ bool are_same_poss(Point *pos1, Point *pos2);
 bool are_same_grid_poss(Grid_pos *grid_pos1, Grid_pos *grid_pos2);
 Grid_pos *idx2grid_pos(int idx, int cols, Grid_pos *grid_pos);
 int grid_pos2idx(Grid_pos *grid_pos, int cols);
-void chance(const Chance_entry *entries, size_t count, void *result);
 int round_down_to(int num, int to);
+float rand_float(float min, float max);
+float rand_float_mirror_range(float num);
+int rand_int(int min, int max);
+int rand_int_mirror_range(int num);
+void chance(const Chance_entry *entries, size_t count, void *result);
+float rand_angle(void);
+bool luck(float prob);
+bool is_between(int target, int num1, int num2);
+bool is_between_wrap_around(int target, int num1, int num2, int wrap_at);
+Point *offset_pos(Point *pos, float angle, int distance, Point *res);
 #endif /* UTILS_H_ */

@@ -3,8 +3,16 @@
 #include <err.h>
 #include <math.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "utils.h"
+
+Time hour = {
+	.hours = 1,
+};
+Time day = {
+	.days = 1,
+};
 
 void *
 smalloc(size_t size)
@@ -126,6 +134,49 @@ grid_pos2idx(Grid_pos *grid_pos, int cols)
 	return (grid_pos->row * cols + grid_pos->col);
 }
 
+int
+round_down_to(int num, int to)
+{
+	return (num - (num % to));
+}
+
+double
+rand_good(void)
+{
+	return ((double)arc4random() / UINT32_RANGE);
+}
+float
+rand_float(float min, float max)
+{
+	if (min > max)
+		abort();
+	return min + (max - min) * (float)(rand_good());
+}
+float
+rand_float_mirror_range(float num)
+{
+	float abs_num = fabsf(num);
+	return rand_float(-abs_num, num);
+}
+int
+rand_int(int min, int max)
+{
+	if (min > max)
+		abort();
+	uint32_t range = (uint32_t)((int64_t)max - min + 1);
+	uint32_t threshold = -range % range;
+	uint32_t r;
+	do {
+		r = arc4random();
+	} while (r < threshold);
+	return (int)((int64_t)min + (r % range));
+}
+int
+rand_int_mirror_range(int num)
+{
+	int abs_num = ABS(num);
+	return (rand_int(-abs_num, num));
+}
 void
 chance(const Chance_entry *entries, size_t count, void *result)
 {
@@ -144,7 +195,7 @@ chance(const Chance_entry *entries, size_t count, void *result)
 		abort();
 	}
 
-	double random = (double)rand() / ((double)RAND_MAX + 1.0);
+	double random = rand_good();
 	double prob_total = 0.0;
 	for (size_t i = 0; i < count; i++) {
 		double prob_current = entries[i].prob / prob_sum;
@@ -158,9 +209,34 @@ chance(const Chance_entry *entries, size_t count, void *result)
 	fprintf(stderr, "Incorrect probability sum: %f\n", prob_sum);
 	abort();
 }
-
-int
-round_down_to(int num, int to)
+float
+rand_angle(void)
 {
-	return (num - (num % to));
+	return rand_float(ANGLE_DEG_MIN, ANGLE_DEG_MAX);
+}
+bool
+luck(float prob)
+{
+	return rand_int(0, 100) <= (int)prob;
+}
+
+/* Is target within the range [MIN(num1, num2), MAX(num1, num2)) */
+bool
+is_between(int target, int num1, int num2)
+{
+	return target >= (num1 < num2 ? num1 : num2) && target < (num1 > num2 ? num1 : num2);
+}
+bool
+is_between_wrap_around(int target, int num1, int num2, int wrap_at)
+{
+	return (target - num1 + wrap_at) % wrap_at <= (num2 - num1 + wrap_at) % wrap_at;
+}
+
+Point *
+offset_pos(Point *pos, float angle, int distance, Point *res)
+{
+	float rad = angle * (M_PI / 180.0f);
+	res->x = pos->x + (int)roundf(sinf(rad) * distance);
+	res->y = pos->y - (int)roundf(cosf(rad) * distance);
+	return (res);
 }

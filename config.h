@@ -1,7 +1,8 @@
 #define LOCKED_BG 0xCCCCCCFF
 #define GAME_BG 0xC1E6B0FF
 #define GAME_STATS_FG 0xFF00FFFF
-#define HUMAN_BG 0x000000
+#define HUMAN_BG 0x0017F7
+#define HUMAN_SLEEP_BG 0x000000
 
 /* TODO: make width and height customizable (via text input). */
 #define GAME_W 30000		/* In meters */
@@ -24,3 +25,5 @@
 #define ZOOM_FACTOR 0.1
 #define ZOOM_IN_MULT (1.0f + ZOOM_FACTOR)
 #define ZOOM_OUT_MULT (1.0f - ZOOM_FACTOR)
+
+static int max_tps_days_for_sleep_indicators = 3;

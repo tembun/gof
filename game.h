@@ -34,9 +34,14 @@ typedef struct {
 	bool is_stats;		/* Are stats visible on the screen */
 	Humans humans;		/* All humans in the world */
 	Seeds seeds;		/* All seeds in the world */
+	bool need_compute_cells;
 } Game;
 
+void compute_game_cells(Game *game);
+void set_human_pos(Game *game, Human *human, Point *pos);
 void init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h);
+bool is_world_pos_valid(Game *game, Point *pos);
+bool is_world_pos_free(Game *game, Point *pos);
 void update_game_win_size(Game *game, int win_w, int win_h);
 void handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod);
 void handle_game_mouse_wheel(Game *game, Sint32 diff_y);

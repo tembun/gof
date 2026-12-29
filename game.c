@@ -86,7 +86,7 @@ dec_ups_big(Game *game)
 	inc_ups(game, -UPS_STEP_BIG);
 }
 
-static bool
+bool
 is_world_pos_free(Game *game, Point *pos)
 {
 	size_t i;
@@ -122,11 +122,17 @@ is_world_pos_visible(Game *game, Point *pos)
 	return (pos->x >= game->cam.x && pos->y >= game->cam.y && pos->x <=
 	    rightmost_x && pos->y <= bottommost_y);
 }
+bool
+is_world_pos_valid(Game *game, Point *pos)
+{
+	return (pos->x >= 0 && pos->x <= game->size.w && pos->y >=0 &&
+	    pos->y <= game->size.h);
+}
 static Point *
 get_random_world_pos(Game *game, Point *pos)
 {
-	pos->x = arc4random_uniform(game->size.w);
-	pos->y = arc4random_uniform(game->size.h);
+	pos->x = rand_int(0, game->size.w);
+	pos->y = rand_int(0, game->size.h);
 	return (pos);
 }
 static Point *
@@ -251,8 +257,8 @@ free_cells(Game *game)
 	}
 	DA_COUNT(game->cells) = 0;
 }
-static void
-compute_cells(Game *game)
+void
+compute_game_cells(Game *game)
 {
 	size_t i;
 	free_cells(game);
@@ -317,7 +323,7 @@ add_color_distribution_item(Color_distribution *distribution,
 	remainders[(*remainders_count)++] = remainder_item;
 }
 static Color_distribution *
-get_cell_color_distribution(Cell *cell, Color_distribution *distribution)
+get_cell_color_distribution(Game *game, Cell *cell, Color_distribution *distribution)
 {
 	*distribution = DA_INITIALIZER(Color_distribution);
 	size_t humans_count = DA_COUNT(cell->humans);
@@ -327,18 +333,37 @@ get_cell_color_distribution(Cell *cell, Color_distribution *distribution)
 	size_t remainders_count = 0;
 	int distributed = 0;
 
-	if (humans_count > 0) {
-		Uint8 alpha = get_cell_color_alpha(
-			humans_count, HUMANS_SATURATION_COUNT
-		    );
 
-		Uint32 color = join_hex_and_alpha(HUMAN_BG, alpha);
+	size_t sleeping_humans_count = 0;
+	size_t awake_humans_count = 0;
+	for (size_t i = 0; i < humans_count; i++) {
+		Human *human = DA_ITEM(cell->humans, i);
+		if (human->state == HUMAN_STATE_SLEEP)
+			sleeping_humans_count++;
+		else
+			awake_humans_count++;
+	}
+#define ADD_HUMAN_DISTRIBUTION(count, bg_color)			\
+	do {								\
+		if ((count) > 0) {					\
+			Uint8 alpha = get_cell_color_alpha((count), HUMANS_SATURATION_COUNT); \
+			Uint32 color = join_hex_and_alpha((bg_color), alpha); \
+			float percent = (float)(count) / total_count * 100; \
+			add_color_distribution_item(distribution, remainders, &remainders_count, \
+			    color, percent, &distributed);		\
+		}							\
+	} while (0)
 
-		float percent = (float)humans_count / total_count * 100;
-
-		add_color_distribution_item(
-			distribution, remainders, &remainders_count, color, percent, &distributed
-		    );
+	/*
+	 * When tps is too high the sleep indicators stop making sense, since
+	 * they turn into constant blinking.
+	 */
+	if (game->tps <= time2tick(&day) * max_tps_days_for_sleep_indicators) {
+		ADD_HUMAN_DISTRIBUTION(awake_humans_count, HUMAN_BG);
+		ADD_HUMAN_DISTRIBUTION(sleeping_humans_count, HUMAN_SLEEP_BG);
+	} else {
+		ADD_HUMAN_DISTRIBUTION(
+			awake_humans_count + sleeping_humans_count, HUMAN_BG);
 	}
 
 	for (int type = 0; type < SEED_TYPES_COUNT; type++) {
@@ -350,14 +375,11 @@ get_cell_color_distribution(Cell *cell, Color_distribution *distribution)
 		}
 		if (count == 0)
 			continue;
-		Uint8 alpha = get_cell_color_alpha(
-			seeds_count, SEEDS_SATURATION_COUNT
-		    );
+		Uint8 alpha = get_cell_color_alpha(seeds_count, SEEDS_SATURATION_COUNT);
 		Uint32 color = join_hex_and_alpha(seed_configs[type].color, alpha);
 		float percent = (float)count / total_count * 100;
-		add_color_distribution_item(
-			distribution, remainders, &remainders_count, color, percent, &distributed
-		    );
+		add_color_distribution_item(distribution, remainders, &remainders_count,
+		    color, percent, &distributed);
 	}
 
 	qsort(remainders, remainders_count, sizeof(remainders[0]),
@@ -400,7 +422,7 @@ static void
 render_cell(Game *game, Cell *cell)
 {
 	Color_distribution color_distribution;
-	get_cell_color_distribution(cell, &color_distribution);
+	get_cell_color_distribution(game, cell, &color_distribution);
 	fill_cell(game, cell, &color_distribution);
 	size_t i;
 	DA_FREE_ITEMS(color_distribution, i);
@@ -420,7 +442,7 @@ static void
 set_cam(Game *game, int x, int y)
 {
 	game->cam = (Point){x, y};
-	compute_cells(game);
+	compute_game_cells(game);
 }
 static void
 update_cam(Game *game, int diff_x, int diff_y)
@@ -493,7 +515,7 @@ void
 update_game_win_size(Game *game, int win_w, int win_h)
 {
 	set_win_size(game, win_w, win_h);
-	compute_cells(game);
+	compute_game_cells(game);
 }
 static void
 update_cell_size(Game *game, int cell_size)
@@ -506,7 +528,7 @@ update_cell_size(Game *game, int cell_size)
 	update_cam(game, world_pos_before_zoom.x - world_pos_after_zoom.x,
 	    world_pos_before_zoom.y - world_pos_after_zoom.y);
 	cam_touched = true;
-	compute_cells(game);
+	compute_game_cells(game);
 }
 static void
 zoom_in(Game *game)
@@ -566,6 +588,13 @@ handle_game_keypress(Game *game, SDL_Keycode key, SDL_Keymod mod)
 }
 
 void
+set_human_pos(Game *game, Human *human, Point *pos)
+{
+	human->pos = *pos;
+	game->need_compute_cells = true;
+}
+
+void
 init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
 {
 	game->renderer = renderer;
@@ -588,14 +617,14 @@ init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)
 	init_cam(game);
 	init_seeds(game);
 	init_humans(game);
-	compute_cells(game);
+	compute_game_cells(game);
 }
 
 void
 update_game(Game *game, Uint32 dt)
 {
 	if (!game->is_paused)
-		tick(game, dt);
+		game_tick(game, dt);
 }
 
 static void
