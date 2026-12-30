@@ -34,7 +34,7 @@
 #define DA_PUSH(da, item)						\
 	do {								\
 		if ((da).len >= (da).cap)				\
-			(da).items = realloc((da).items, (((da).cap *= _DA_CAP_COEFF) || \
+			(da).items = srealloc((da).items, (((da).cap *= _DA_CAP_COEFF) || \
 				((da).cap = _DA_CAP_INIT), (da).cap) * sizeof(*(da).items)); \
 		DA_ITEM(da, (da).len++) = item;			\
 	} while (0)
