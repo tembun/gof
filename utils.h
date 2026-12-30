@@ -29,13 +29,15 @@
 	((da).items[idx])
 #define DA_COUNT(da) \
 	((da).len)
+#define DA_SIZE(da) \
+	(sizeof (*(DA_ITEMS(da))))
 #define DA_HAS(da, i) \
 	(i < DA_COUNT(da))
 #define DA_PUSH(da, item)						\
 	do {								\
 		if ((da).len >= (da).cap)				\
 			(da).items = srealloc((da).items, (((da).cap *= _DA_CAP_COEFF) || \
-				((da).cap = _DA_CAP_INIT), (da).cap) * sizeof(*(da).items)); \
+				((da).cap = _DA_CAP_INIT), (da).cap) * DA_SIZE(da)); \
 		DA_ITEM(da, (da).len++) = item;			\
 	} while (0)
 #define DA_REMOVE(da, idx)						\
@@ -49,9 +51,12 @@
 	} while (0)
 #define DA_FOREACH(da, var)			\
 	for (var = 0; var < DA_COUNT(da); var++)
-#define DA_FREE_ITEMS(da, var)			\
-	do {					\
-		DA_FOREACH(da, var) {		\
+#define DA_SHUFFLE(da) do {				\
+		shuffle(DA_ITEMS(da), DA_COUNT(da), DA_SIZE(da));	\
+	} while (0)
+#define DA_FREE_ITEMS(da, var)				\
+	do {						\
+		DA_FOREACH(da, var) {			\
 			free(DA_ITEM(da, var));	\
 		}				\
 		DA_COUNT(da) = 0;		\
@@ -99,6 +104,7 @@ typedef struct {
 void *smalloc(size_t size);
 void *srealloc(void *p, size_t size);
 void *scalloc(size_t n, size_t size);
+void swap(void *a, void *b, size_t size);
 Point *get_centered_rect_origin(Point *parent_pos, Size *parent_size, Size *child_size, Point *origin);
 int64_t time_convert(int64_t amount, Time_unit from, Time_unit to);
 bool time2str(const Time *time, char *str, size_t str_sz);
@@ -115,8 +121,11 @@ float rand_float_mirror_range(float num);
 int rand_int(int min, int max);
 int rand_int_mirror_range(int num);
 void chance(const Chance_entry *entries, size_t count, void *result);
+int *uniq_rand_numbers(int min, int max, int count, int *result);
+void * shuffle(void *arr, size_t count, size_t size);
 bool luck(float prob);
 float rand_angle(void);
+bool contains(const void *arr, size_t count, size_t size, const void *val);
 bool is_between(int target, int num1, int num2);
 bool is_between_wrap_around(int target, int num1, int num2, int wrap_at);
 float get_distance(Point *pos1, Point *pos2);

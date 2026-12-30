@@ -1,3 +1,5 @@
+#include <assert.h>
+
 #include "human.h"
 #include "tick.h"
 #include "utils.h"
@@ -35,6 +37,8 @@ int human_hunger_mild_ticks = 10;
 int human_hunger_strong_ticks = 30;
 int human_meal_dur_mins_min = 30;
 int human_meal_dur_mins_max = 90;
+const int human_fav_fruits_count = 3;
+int human_seek_fav_fruit_chance = 40;
 
 float human_sight_speed_avg_ratio = 5.0;
 
@@ -54,6 +58,12 @@ is_visible_to_human(Human *human, Point *pos)
 	int min_y = human->pos.y - human->sight;
 	int max_y = human->pos.y + human->sight;
 	return (pos->x >= min_x && pos->x <= max_x && pos->y >= min_y && pos->y <= max_y);
+}
+
+static Seed_type *
+get_fav_fruits(Seed_type *result)
+{
+	return ((Seed_type *)uniq_rand_numbers(0, SEED_TYPES_COUNT - 1, human_fav_fruits_count, (int *)result));
 }
 
 Human *
@@ -76,12 +86,16 @@ create_human(Point *pos)
 	human->speed = kmh2mtick(speed_kmh);
 
 	human->sight = get_sight(human);
-
 	human->hunger = HUMAN_HUNGER_MIN;
+	human->fav_fruits = smalloc(human_fav_fruits_count * sizeof(*human->fav_fruits));
+	get_fav_fruits(human->fav_fruits);
+	assert(human->fav_fruits != NULL);
+
 	return (human);
 }
 void
 free_human(Human *human)
 {
+	free(human->fav_fruits);
 	free(human);
 }

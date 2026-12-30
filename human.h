@@ -1,5 +1,6 @@
 #ifndef HUMAN_H_
 #define HUMAN_H_
+#include "seed.h"
 #include "utils.h"
 
 extern Time human_bed_time_origin;
@@ -23,6 +24,8 @@ extern int human_meal_dur_mins_min;
 extern int human_meal_dur_mins_max;
 #define HUMAN_HUNGER_MIN 0
 #define HUMAN_HUNGER_MAX 10
+extern const int human_fav_fruits_count;
+extern int human_seek_fav_fruit_chance;
 
 extern float human_sight_speed_avg_ratio;
 
@@ -68,6 +71,7 @@ typedef struct {
 	int speed;		/* At what speed (m/tick) we prefer to move */
 	int hunger;		/* How hungry we are (0 - 10) */
 	int next_hunger_tick;	/* Next tick we should increase hunger */
+	Seed_type *fav_fruits;	/* A list of favourite (preferred) fruits */
 	int sight;		/* How far we can see */
 } Human;
 

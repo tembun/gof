@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 
 #include "game.h"
@@ -204,20 +205,73 @@ sleep_action(Game *game, Human *human, int tick)
 static bool
 get_head_target(Game *game, Human *human, Point *target)
 {
+	bool status;
 	size_t i;
+	Seeds candidates = DA_INITIALIZER(Seeds);
 	/* TODO: for now assume that all trees has unlimited amount of fruits */
 	/*
-	 * TODO: introduce fruit "favs" - if mild hunger - prefer favourite fruits,
-	 * otherwise - closest ones.
+	 * Collect all potential candidates that we will choose from.
 	 */
 	DA_FOREACH(game->seeds, i) {
 		Seed *seed = DA_ITEM(game->seeds, i);
 		if (!is_visible_to_human(human, &seed->pos))
 			continue;
+		DA_PUSH(candidates, seed);
 		*target = seed->pos;
-		return (true);
 	}
-	return (false);
+	/* If no candidates found - we can't head then */
+	if (DA_COUNT(candidates) == 0) {
+		status = false;
+		goto finish_head_target_search;
+	}
+	/*
+	 * If we're not in a terrible hunger - we can afford to either look for
+	 * our favourite things, or just pick up a random one, even if it's not
+	 * the closest.
+	 */
+	if (human->hunger < human_hunger_extreme_threshold) {
+		DA_SHUFFLE(candidates);
+		/* Purposely start looking for our favourite fruits */
+		if (luck(human_seek_fav_fruit_chance)) {
+			DA_FOREACH(candidates, i) {
+				Seed *candidate = DA_ITEM(candidates, i);
+				if (!contains(human->fav_fruits, human_fav_fruits_count,
+					sizeof(*human->fav_fruits, candidate->type),
+					&candidate->type))
+					continue;
+				*target = candidate->pos;
+				status = true;
+				goto finish_head_target_search;
+			}
+		}
+		/*
+		 * If we didn't find our favourite fruit among the candidate, or
+		 * we just even didn't intend to look for a particular thing -
+		 * pick a random one.
+		 */
+		*target = DA_ITEM(candidates, 0)->pos;
+	} else {
+		/*
+		 * If the hunger is extreme, then pick up the closest candidate,
+		 * even if it's not our favourite.
+		 */
+		Point target_tmp;
+		float min_distance = FLT_MAX;
+		DA_FOREACH(candidates, i) {
+			Seed *candidate = DA_ITEM(candidates, i);
+			float distance = get_distance(&human->pos, &candidate->pos);
+			if (distance >= min_distance) {
+				continue;
+			}
+			min_distance = distance;
+			target_tmp = candidate->pos;
+		}
+		*target = target_tmp;
+	}
+	status = true;
+finish_head_target_search:
+	DA_FREE(candidates);
+	return (status);
 }
 static void
 update_state_after_head(Game *game, Human *human, int tick)

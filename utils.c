@@ -42,6 +42,15 @@ scalloc(size_t n, size_t size)
 	return (ret);
 }
 
+void
+swap(void *a, void *b, size_t size)
+{
+	unsigned char tmp[size];
+	memcpy(tmp, a, size);
+	memcpy(a, b, size);
+	memcpy(b, tmp, size);
+}
+
 Point *
 get_centered_rect_origin(Point *parent_pos, Size *parent_size, Size *child_size, Point *origin)
 {
@@ -212,15 +221,55 @@ chance(const Chance_entry *entries, size_t count, void *result)
 	fprintf(stderr, "Incorrect probability sum: %f\n", prob_sum);
 	abort();
 }
+void *
+shuffle(void *arr, size_t count, size_t size)
+{
+	unsigned char *bytes = arr;
+	size_t max_i = count * size;
+	for (size_t i = 0; i < max_i - size; i += size) {
+		size_t j = rand_int(i / size, count - 1) * size;
+		swap(bytes + i, bytes + j, size);
+	}
+	return (arr);
+}
 bool
 luck(float prob)
 {
 	return rand_int(0, 100) <= (int)prob;
 }
+int *
+uniq_rand_numbers(int min, int max, int count, int *result)
+{
+	int range = max - min + 1;
+	if (result == NULL || count <= 0 || count > range)
+		return (result);
+	int nums[range];
+	for (int i = 0; i < range; i++)
+		nums[i] = min + i;
+	for (int i = 0; i < count; i++) {
+		int j = i + (int)(rand_good() * (range - i));
+		int tmp = nums[i];
+		nums[i] = nums[j];
+		nums[j] = tmp;
+		result[i] = nums[i];
+	}
+	return (result);
+}
 float
 rand_angle(void)
 {
 	return rand_float(ANGLE_DEG_MIN, ANGLE_DEG_MAX);
+}
+
+bool
+contains(const void *arr, size_t count, size_t size, const void *val)
+{
+	const unsigned char *bytes = arr;
+	for (size_t i = 0; i < count; i++) {
+		if (memcmp(bytes + i * size, val, size) == 0)
+			return (true);
+	}
+	return (false);
 }
 
 /* Is target within the range [MIN(num1, num2), MAX(num1, num2)) */
