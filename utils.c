@@ -212,15 +212,15 @@ chance(const Chance_entry *entries, size_t count, void *result)
 	fprintf(stderr, "Incorrect probability sum: %f\n", prob_sum);
 	abort();
 }
-float
-rand_angle(void)
-{
-	return rand_float(ANGLE_DEG_MIN, ANGLE_DEG_MAX);
-}
 bool
 luck(float prob)
 {
 	return rand_int(0, 100) <= (int)prob;
+}
+float
+rand_angle(void)
+{
+	return rand_float(ANGLE_DEG_MIN, ANGLE_DEG_MAX);
 }
 
 /* Is target within the range [MIN(num1, num2), MAX(num1, num2)) */
