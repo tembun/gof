@@ -39,6 +39,7 @@ typedef struct {
 
 void compute_game_cells(Game *game);
 void set_human_pos(Game *game, Human *human, Point *pos);
+bool move_human_towards(Game *game, Human *human, Point *target);
 void init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h);
 bool is_world_pos_valid(Game *game, Point *pos);
 bool is_world_pos_free(Game *game, Point *pos);

@@ -23,10 +23,38 @@ Time human_sleep_dur_offset_max = {
 	.mins = 30,
 };
 
-float human_wander_speed_min = 1.8; /* km/h */
-float human_wander_speed_max = 3.1; /* km/h */
+float human_speed_min = 1.8; /* km/h */
+float human_speed_max = 3.1; /* km/h */
 float human_change_wandering_angle_chance = 1.0f;
 float human_max_abs_wandering_angle_diff = 100.0f;
+
+int human_hunger_strong_threshold = 5;
+int human_hunger_extreme_threshold = 8;
+float human_mild_hunger_start_heading_chance = 7.0;
+int human_hunger_mild_ticks = 10;
+int human_hunger_strong_ticks = 30;
+int human_meal_dur_mins_min = 30;
+int human_meal_dur_mins_max = 90;
+
+float human_sight_speed_avg_ratio = 5.0;
+
+static int
+get_sight(Human *human)
+{
+	int speed_min = kmh2mtick(human_speed_min);
+	int speed_max = kmh2mtick(human_speed_max);
+	float speed_avg = (speed_min + speed_max) / 2.0f;
+	return human_sight_speed_avg_ratio * (2.0f * speed_avg - human->speed);
+}
+bool
+is_visible_to_human(Human *human, Point *pos)
+{
+	int min_x = human->pos.x - human->sight;
+	int max_x = human->pos.x + human->sight;
+	int min_y = human->pos.y - human->sight;
+	int max_y = human->pos.y + human->sight;
+	return (pos->x >= min_x && pos->x <= max_x && pos->y >= min_y && pos->y <= max_y);
+}
 
 Human *
 create_human(Point *pos)
@@ -44,8 +72,12 @@ create_human(Point *pos)
 
 	human->sleep_at = HUMAN_SLEEP_AT_UNSET;
 
-	float wander_speed_kmh = rand_float(human_wander_speed_min, human_wander_speed_max);
-	human->wander_speed = kmh2mtick(wander_speed_kmh);
+	float speed_kmh = rand_float(human_speed_min, human_speed_max);
+	human->speed = kmh2mtick(speed_kmh);
+
+	human->sight = get_sight(human);
+
+	human->hunger = HUMAN_HUNGER_MIN;
 	return (human);
 }
 void

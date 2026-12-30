@@ -68,6 +68,7 @@ typedef struct {
 	int hours;
 	int mins;
 } Time;
+extern Time min;
 extern Time hour;
 extern Time day;
 
@@ -118,5 +119,7 @@ float rand_angle(void);
 bool luck(float prob);
 bool is_between(int target, int num1, int num2);
 bool is_between_wrap_around(int target, int num1, int num2, int wrap_at);
+float get_distance(Point *pos1, Point *pos2);
 Point *offset_pos(Point *pos, float angle, int distance, Point *res);
+bool offset_pos_towards(Point *pos, Point *target, int step, Point *res);
 #endif /* UTILS_H_ */

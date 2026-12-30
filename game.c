@@ -613,6 +613,14 @@ set_human_pos(Game *game, Human *human, Point *pos)
 	human->pos = *pos;
 	game->need_compute_cells = true;
 }
+bool
+move_human_towards(Game *game, Human *human, Point *target)
+{
+	Point pos;
+	bool moved = offset_pos_towards(&human->pos, target, human->speed, &pos);
+	set_human_pos(game, human, &pos);
+	return (moved);
+}
 
 void
 init_game(Game *game, SDL_Renderer *renderer, int win_w, int win_h)

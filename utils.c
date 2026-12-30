@@ -7,6 +7,9 @@
 
 #include "utils.h"
 
+Time min = {
+	.mins = 1,
+};
 Time hour = {
 	.hours = 1,
 };
@@ -232,6 +235,13 @@ is_between_wrap_around(int target, int num1, int num2, int wrap_at)
 	return (target - num1 + wrap_at) % wrap_at <= (num2 - num1 + wrap_at) % wrap_at;
 }
 
+float
+get_distance(Point *pos1, Point *pos2)
+{
+	int dx = pos2->x - pos1->x;
+	int dy = pos2->y - pos1->y;
+	return sqrtf((float)dx * dx + (float)dy * dy);
+}
 Point *
 offset_pos(Point *pos, float angle, int distance, Point *res)
 {
@@ -239,4 +249,20 @@ offset_pos(Point *pos, float angle, int distance, Point *res)
 	res->x = pos->x + (int)roundf(sinf(rad) * distance);
 	res->y = pos->y - (int)roundf(cosf(rad) * distance);
 	return (res);
+}
+bool
+offset_pos_towards(Point *pos, Point *target, int step, Point *res)
+{
+	int dx = target->x - pos->x;
+	int dy = target->y - pos->y;
+	float total_distance = get_distance(pos, target);
+#define MIN_DISTANCE 1
+	if ((int)total_distance <= MIN_DISTANCE) {
+		*res = *pos;
+		return (false);
+	}
+	float move = fminf(step, total_distance - MIN_DISTANCE);
+	res->x = pos->x + (int)roundf(dx * move / total_distance);
+	res->y = pos->y + (int)roundf(dy * move / total_distance);
+	return (true);
 }
